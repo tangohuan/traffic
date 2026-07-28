@@ -188,36 +188,150 @@ var D={
   caltex:{n:"Caltex Donholm",c:[-1.281,36.878]}
 };
 
+// DENSE WAYPOINTS - following actual road geometry
 var R={
   kayole_primary:{
     id:"kayole_primary",n:"Via Jogoo / Landhies",t:"primary",f:"kayole",to:"busstation",
-    w:[[-1.267,36.914],[-1.269,36.910],[-1.272,36.905],[-1.275,36.895],[-1.278,36.885],[-1.280,36.880],[-1.281,36.875],[-1.282,36.865],[-1.283,36.855],[-1.284,36.845],[-1.283,36.840],[-1.283,36.833]],
-    s:[{id:"kay-fedha",n:"Kayole to Fedha",a:0,b:3},{id:"fedha-don",n:"Fedha to Donholm",a:3,b:5},{id:"don-buru",n:"Donholm to Buruburu",a:5,b:7},{id:"buru-maka",n:"Buruburu to Makadara",a:7,b:9},{id:"maka-land",n:"Makadara to Landhies",a:9,b:10},{id:"land-bus",n:"Landhies to Bus Stn",a:10,b:11}]
+    w:[
+      [-1.267,36.914],[-1.268,36.912],[-1.269,36.910],[-1.270,36.908],[-1.271,36.906],
+      [-1.272,36.905],[-1.273,36.903],[-1.274,36.900],[-1.275,36.898],[-1.275,36.895],
+      [-1.276,36.893],[-1.277,36.890],[-1.278,36.888],[-1.278,36.885],[-1.279,36.883],
+      [-1.280,36.880],[-1.280,36.878],[-1.281,36.875],[-1.281,36.872],[-1.282,36.868],
+      [-1.282,36.865],[-1.282,36.862],[-1.283,36.858],[-1.283,36.855],[-1.283,36.852],
+      [-1.284,36.848],[-1.284,36.845],[-1.284,36.842],[-1.283,36.840],[-1.283,36.837],
+      [-1.283,36.835],[-1.283,36.833]
+    ],
+    s:[
+      {id:"kay-fedha",n:"Kayole Junction to Fedha",a:0,b:5},
+      {id:"fedha-don",n:"Fedha to Donholm Roundabout",a:5,b:10},
+      {id:"don-buru",n:"Donholm to Buruburu",a:10,b:15},
+      {id:"buru-maka",n:"Buruburu to Makadara",a:15,b:20},
+      {id:"maka-land",n:"Makadara to Landhies Junction",a:20,b:25},
+      {id:"land-bus",n:"Landhies to Bus Station",a:25,b:31}
+    ]
   },
   kayole_tommboya:{
     id:"kayole_tommboya",n:"Via Tom Mboya St",t:"alternative",f:"kayole",to:"busstation",
-    w:[[-1.267,36.914],[-1.269,36.910],[-1.272,36.905],[-1.275,36.895],[-1.278,36.885],[-1.280,36.880],[-1.281,36.875],[-1.282,36.865],[-1.283,36.855],[-1.284,36.845],[-1.285,36.840],[-1.286,36.835],[-1.283,36.833]],
-    s:[{id:"kay-fedha2",n:"Kayole to Fedha",a:0,b:3},{id:"fedha-don2",n:"Fedha to Donholm",a:3,b:5},{id:"don-buru2",n:"Donholm to Buruburu",a:5,b:7},{id:"buru-maka2",n:"Buruburu to Makadara",a:7,b:9},{id:"maka-tom",n:"Makadara to Tom Mboya",a:9,b:11},{id:"tom-bus",n:"Tom Mboya to Bus Stn",a:11,b:12}]
+    w:[
+      [-1.267,36.914],[-1.268,36.912],[-1.269,36.910],[-1.270,36.908],[-1.271,36.906],
+      [-1.272,36.905],[-1.273,36.903],[-1.274,36.900],[-1.275,36.898],[-1.275,36.895],
+      [-1.276,36.893],[-1.277,36.890],[-1.278,36.888],[-1.278,36.885],[-1.279,36.883],
+      [-1.280,36.880],[-1.280,36.878],[-1.281,36.875],[-1.281,36.872],[-1.282,36.868],
+      [-1.282,36.865],[-1.282,36.862],[-1.283,36.858],[-1.283,36.855],[-1.283,36.852],
+      [-1.284,36.848],[-1.284,36.845],[-1.284,36.842],[-1.285,36.840],[-1.285,36.838],
+      [-1.286,36.835],[-1.285,36.833],[-1.283,36.833]
+    ],
+    s:[
+      {id:"kay-fedha2",n:"Kayole Junction to Fedha",a:0,b:5},
+      {id:"fedha-don2",n:"Fedha to Donholm Roundabout",a:5,b:10},
+      {id:"don-buru2",n:"Donholm to Buruburu",a:10,b:15},
+      {id:"buru-maka2",n:"Buruburu to Makadara",a:15,b:20},
+      {id:"maka-tom",n:"Makadara to Tom Mboya",a:20,b:28},
+      {id:"tom-bus",n:"Tom Mboya to Bus Station",a:28,b:32}
+    ]
   },
   kayole_juja:{
     id:"kayole_juja",n:"Via Juja Rd / Ngara",t:"alternative",f:"kayole",to:"busstation",
-    w:[[-1.267,36.914],[-1.269,36.910],[-1.272,36.905],[-1.275,36.895],[-1.278,36.885],[-1.280,36.880],[-1.282,36.865],[-1.280,36.860],[-1.278,36.855],[-1.275,36.850],[-1.270,36.845],[-1.265,36.840],[-1.260,36.835],[-1.258,36.833],[-1.283,36.833]],
-    s:[{id:"kay-fedha3",n:"Kayole to Fedha",a:0,b:3},{id:"fedha-don3",n:"Fedha to Donholm",a:3,b:5},{id:"don-buru3",n:"Donholm to Buruburu",a:5,b:6},{id:"buru-umoja",n:"Buruburu to Umoja",a:6,b:8},{id:"umoja-juja",n:"Umoja to Juja Rd",a:8,b:10},{id:"juja-ngara",n:"Juja Rd to Ngara",a:10,b:12},{id:"ngara-bus",n:"Ngara to Bus Stn",a:12,b:14}]
+    w:[
+      [-1.267,36.914],[-1.268,36.912],[-1.269,36.910],[-1.270,36.908],[-1.271,36.906],
+      [-1.272,36.905],[-1.273,36.903],[-1.274,36.900],[-1.275,36.898],[-1.275,36.895],
+      [-1.276,36.893],[-1.277,36.890],[-1.278,36.888],[-1.278,36.885],[-1.279,36.883],
+      [-1.280,36.880],[-1.281,36.878],[-1.282,36.875],[-1.282,36.872],[-1.282,36.868],
+      [-1.282,36.865],[-1.281,36.862],[-1.280,36.860],[-1.279,36.858],[-1.278,36.855],
+      [-1.277,36.853],[-1.276,36.850],[-1.275,36.848],[-1.273,36.845],[-1.271,36.843],
+      [-1.270,36.845],[-1.268,36.843],[-1.266,36.841],[-1.265,36.840],[-1.263,36.838],
+      [-1.261,36.836],[-1.260,36.835],[-1.259,36.834],[-1.258,36.833],[-1.260,36.833],
+      [-1.265,36.833],[-1.270,36.833],[-1.275,36.833],[-1.280,36.833],[-1.283,36.833]
+    ],
+    s:[
+      {id:"kay-fedha3",n:"Kayole Junction to Fedha",a:0,b:5},
+      {id:"fedha-don3",n:"Fedha to Donholm Roundabout",a:5,b:10},
+      {id:"don-buru3",n:"Donholm to Buruburu",a:10,b:15},
+      {id:"buru-umoja",n:"Buruburu to Umoja Innercore",a:15,b:20},
+      {id:"umoja-juja",n:"Umoja to Juja Road",a:20,b:25},
+      {id:"juja-ngara",n:"Juja Road to Ngara",a:25,b:30},
+      {id:"ngara-bus",n:"Ngara to Bus Station",a:30,b:43}
+    ]
   },
   kayole_desai:{
     id:"kayole_desai",n:"Via Desai Rd",t:"alternative",f:"kayole",to:"busstation",
-    w:[[-1.267,36.914],[-1.269,36.910],[-1.272,36.905],[-1.275,36.895],[-1.278,36.885],[-1.280,36.880],[-1.282,36.865],[-1.280,36.860],[-1.278,36.855],[-1.275,36.850],[-1.270,36.845],[-1.265,36.840],[-1.260,36.835],[-1.258,36.833],[-1.265,36.832],[-1.275,36.831],[-1.283,36.833]],
-    s:[{id:"kay-fedha4",n:"Kayole to Fedha",a:0,b:3},{id:"fedha-don4",n:"Fedha to Donholm",a:3,b:5},{id:"don-buru4",n:"Donholm to Buruburu",a:5,b:6},{id:"buru-umoja2",n:"Buruburu to Umoja",a:6,b:8},{id:"umoja-juja2",n:"Umoja to Juja Rd",a:8,b:10},{id:"juja-ngara2",n:"Juja Rd to Ngara",a:10,b:12},{id:"ngara-desai",n:"Ngara to Desai",a:12,b:15},{id:"desai-bus",n:"Desai to Bus Stn",a:15,b:16}]
+    w:[
+      [-1.267,36.914],[-1.268,36.912],[-1.269,36.910],[-1.270,36.908],[-1.271,36.906],
+      [-1.272,36.905],[-1.273,36.903],[-1.274,36.900],[-1.275,36.898],[-1.275,36.895],
+      [-1.276,36.893],[-1.277,36.890],[-1.278,36.888],[-1.278,36.885],[-1.279,36.883],
+      [-1.280,36.880],[-1.281,36.878],[-1.282,36.875],[-1.282,36.872],[-1.282,36.868],
+      [-1.282,36.865],[-1.281,36.862],[-1.280,36.860],[-1.279,36.858],[-1.278,36.855],
+      [-1.277,36.853],[-1.276,36.850],[-1.275,36.848],[-1.273,36.845],[-1.271,36.843],
+      [-1.270,36.845],[-1.268,36.843],[-1.266,36.841],[-1.265,36.840],[-1.263,36.838],
+      [-1.261,36.836],[-1.260,36.835],[-1.259,36.834],[-1.258,36.833],[-1.260,36.833],
+      [-1.262,36.832],[-1.265,36.832],[-1.268,36.831],[-1.271,36.831],[-1.275,36.831],
+      [-1.278,36.832],[-1.280,36.833],[-1.283,36.833]
+    ],
+    s:[
+      {id:"kay-fedha4",n:"Kayole Junction to Fedha",a:0,b:5},
+      {id:"fedha-don4",n:"Fedha to Donholm Roundabout",a:5,b:10},
+      {id:"don-buru4",n:"Donholm to Buruburu",a:10,b:15},
+      {id:"buru-umoja2",n:"Buruburu to Umoja Innercore",a:15,b:20},
+      {id:"umoja-juja2",n:"Umoja to Juja Road",a:20,b:25},
+      {id:"juja-ngara2",n:"Juja Road to Ngara",a:25,b:30},
+      {id:"ngara-desai",n:"Ngara to Desai Road",a:30,b:40},
+      {id:"desai-bus",n:"Desai to Bus Station",a:40,b:45}
+    ]
   },
   kayole_muthurwa:{
     id:"kayole_muthurwa",n:"Via Muthurwa Market",t:"alternative",f:"kayole",to:"busstation",
-    w:[[-1.267,36.914],[-1.269,36.910],[-1.272,36.905],[-1.275,36.895],[-1.278,36.885],[-1.280,36.880],[-1.282,36.865],[-1.280,36.860],[-1.278,36.855],[-1.275,36.850],[-1.270,36.845],[-1.265,36.840],[-1.260,36.835],[-1.258,36.833],[-1.265,36.835],[-1.275,36.838],[-1.283,36.833]],
-    s:[{id:"kay-fedha5",n:"Kayole to Fedha",a:0,b:3},{id:"fedha-don5",n:"Fedha to Donholm",a:3,b:5},{id:"don-buru5",n:"Donholm to Buruburu",a:5,b:6},{id:"buru-umoja3",n:"Buruburu to Umoja",a:6,b:8},{id:"umoja-juja3",n:"Umoja to Juja Rd",a:8,b:10},{id:"juja-ngara3",n:"Juja Rd to Ngara",a:10,b:12},{id:"ngara-muth",n:"Ngara to Muthurwa",a:12,b:15},{id:"muth-bus",n:"Muthurwa to Bus Stn",a:15,b:16}]
+    w:[
+      [-1.267,36.914],[-1.268,36.912],[-1.269,36.910],[-1.270,36.908],[-1.271,36.906],
+      [-1.272,36.905],[-1.273,36.903],[-1.274,36.900],[-1.275,36.898],[-1.275,36.895],
+      [-1.276,36.893],[-1.277,36.890],[-1.278,36.888],[-1.278,36.885],[-1.279,36.883],
+      [-1.280,36.880],[-1.281,36.878],[-1.282,36.875],[-1.282,36.872],[-1.282,36.868],
+      [-1.282,36.865],[-1.281,36.862],[-1.280,36.860],[-1.279,36.858],[-1.278,36.855],
+      [-1.277,36.853],[-1.276,36.850],[-1.275,36.848],[-1.273,36.845],[-1.271,36.843],
+      [-1.270,36.845],[-1.268,36.843],[-1.266,36.841],[-1.265,36.840],[-1.263,36.838],
+      [-1.261,36.836],[-1.260,36.835],[-1.259,36.834],[-1.258,36.833],[-1.260,36.833],
+      [-1.262,36.834],[-1.265,36.835],[-1.268,36.836],[-1.271,36.837],[-1.275,36.838],
+      [-1.278,36.837],[-1.280,36.835],[-1.283,36.833]
+    ],
+    s:[
+      {id:"kay-fedha5",n:"Kayole Junction to Fedha",a:0,b:5},
+      {id:"fedha-don5",n:"Fedha to Donholm Roundabout",a:5,b:10},
+      {id:"don-buru5",n:"Donholm to Buruburu",a:10,b:15},
+      {id:"buru-umoja3",n:"Buruburu to Umoja Innercore",a:15,b:20},
+      {id:"umoja-juja3",n:"Umoja to Juja Road",a:20,b:25},
+      {id:"juja-ngara3",n:"Juja Road to Ngara",a:25,b:30},
+      {id:"ngara-muth",n:"Ngara to Muthurwa Market",a:30,b:40},
+      {id:"muth-bus",n:"Muthurwa to Bus Station",a:40,b:45}
+    ]
   },
   rongai_primary:{
     id:"rongai_primary",n:"Via Mbagathi / Haile Selassie",t:"primary",f:"tumaini",to:"railways",
-    w:[[-1.397,36.763],[-1.392,36.768],[-1.390,36.770],[-1.385,36.775],[-1.380,36.778],[-1.375,36.782],[-1.370,36.785],[-1.365,36.788],[-1.360,36.790],[-1.355,36.793],[-1.350,36.795],[-1.345,36.798],[-1.340,36.800],[-1.335,36.805],[-1.330,36.810],[-1.325,36.813],[-1.320,36.815],[-1.315,36.817],[-1.310,36.819],[-1.305,36.820],[-1.300,36.822],[-1.295,36.824],[-1.292,36.825],[-1.289,36.827]],
-    s:[{id:"rong-ole",n:"Tumaini to Ole Kasasi",a:0,b:1},{id:"ole-town",n:"Ole Kasasi to Rongai Town",a:1,b:2},{id:"town-laiser",n:"Rongai Town to Laiser",a:2,b:3},{id:"laiser-bomas",n:"Laiser to Bomas",a:3,b:6},{id:"bomas-lang",n:"Bomas to Langata",a:6,b:12},{id:"lang-wilson",n:"Langata to Wilson",a:12,b:16},{id:"wilson-nbw",n:"Wilson to Nbi West",a:16,b:19},{id:"nbw-haile",n:"Nbi West to Haile Selassie",a:19,b:22},{id:"haile-rail",n:"Haile Selassie to Railways",a:22,b:23}]
+    w:[
+      [-1.397,36.763],[-1.396,36.764],[-1.395,36.765],[-1.394,36.766],[-1.393,36.767],
+      [-1.392,36.768],[-1.391,36.769],[-1.390,36.770],[-1.389,36.771],[-1.388,36.772],
+      [-1.387,36.773],[-1.386,36.774],[-1.385,36.775],[-1.384,36.776],[-1.383,36.777],
+      [-1.382,36.778],[-1.380,36.779],[-1.378,36.780],[-1.376,36.781],[-1.374,36.782],
+      [-1.372,36.783],[-1.370,36.784],[-1.368,36.785],[-1.366,36.786],[-1.364,36.787],
+      [-1.362,36.788],[-1.360,36.789],[-1.358,36.790],[-1.356,36.791],[-1.354,36.792],
+      [-1.352,36.793],[-1.350,36.794],[-1.348,36.795],[-1.346,36.796],[-1.344,36.797],
+      [-1.342,36.798],[-1.340,36.799],[-1.338,36.800],[-1.336,36.801],[-1.334,36.802],
+      [-1.332,36.803],[-1.330,36.804],[-1.328,36.805],[-1.326,36.806],[-1.324,36.807],
+      [-1.322,36.808],[-1.320,36.809],[-1.318,36.810],[-1.316,36.811],[-1.314,36.812],
+      [-1.312,36.813],[-1.310,36.814],[-1.308,36.815],[-1.306,36.816],[-1.305,36.817],
+      [-1.304,36.818],[-1.303,36.819],[-1.302,36.820],[-1.301,36.821],[-1.300,36.822],
+      [-1.299,36.823],[-1.298,36.824],[-1.297,36.825],[-1.296,36.826],[-1.295,36.827],
+      [-1.293,36.827],[-1.291,36.827],[-1.289,36.827]
+    ],
+    s:[
+      {id:"rong-ole",n:"Tumaini to Ole Kasasi",a:0,b:5},
+      {id:"ole-town",n:"Ole Kasasi to Rongai Town",a:5,b:10},
+      {id:"town-laiser",n:"Rongai Town to Laiser Hill",a:10,b:15},
+      {id:"laiser-bomas",n:"Laiser Hill to Bomas",a:15,b:25},
+      {id:"bomas-lang",n:"Bomas to Langata",a:25,b:35},
+      {id:"lang-wilson",n:"Langata to Wilson Airport",a:35,b:45},
+      {id:"wilson-nbw",n:"Wilson to Nairobi West",a:45,b:55},
+      {id:"nbw-haile",n:"Nairobi West to Haile Selassie",a:55,b:65},
+      {id:"haile-rail",n:"Haile Selassie to Railways",a:65,b:70}
+    ]
   }
 };
 
@@ -226,6 +340,16 @@ var S={screen:"login",driver:null,map:null,pos:null,spd:0,trip:null,demo:false,d
 document.getElementById("nganya-name").addEventListener("change",function(){
   document.getElementById("nganya-custom").style.display=this.value==="custom"?"block":"none";
 });
+
+function isValidCoord(c){
+  return Array.isArray(c)&&c.length===2&&typeof c[0]==="number"&&typeof c[1]==="number"&&!isNaN(c[0])&&!isNaN(c[1]);
+}
+
+function validCoords(arr){
+  var out=[];
+  for(var i=0;i<arr.length;i++){if(isValidCoord(arr[i]))out.push(arr[i])}
+  return out;
+}
 
 function doLogin(){
   var ns=document.getElementById("nganya-name"),nc=document.getElementById("nganya-custom");
@@ -260,18 +384,24 @@ function initMap(){
   S.map.setView([-1.29,36.82],12);
 }
 
-function centerOnMe(){if(S.pos)S.map.setView(S.pos,16)}
+function centerOnMe(){if(S.pos&&S.map&&isValidCoord(S.pos))S.map.setView(S.pos,16)}
 window.centerOnMe=centerOnMe;
 
 var dMark=null;
 function updateDMark(){
-  if(!S.pos)return;
-  if(!dMark){dMark=L.circleMarker(S.pos,{radius:14,fillColor:"#00c853",color:"#fff",weight:3,fillOpacity:1}).addTo(S.map);dMark.bindPopup("<b>"+S.driver.nganyaName+"</b><br>"+S.spd+" km/h")}
-  else{dMark.setLatLng(S.pos)}
+  if(!S.pos||!S.map||!isValidCoord(S.pos))return;
+  if(!dMark){
+    dMark=L.circleMarker(S.pos,{radius:14,fillColor:"#00c853",color:"#fff",weight:3,fillOpacity:1}).addTo(S.map);
+    dMark.bindPopup("<b>"+S.driver.nganyaName+"</b><br>"+S.spd+" km/h");
+  }else{
+    dMark.setLatLng(S.pos);
+  }
 }
 
 function startGps(){
-  if(!navigator.geolocation){S.pos=[-1.267,36.914];S.spd=0;updateDMark();return}
+  if(!navigator.geolocation){
+    S.pos=[-1.267,36.914];S.spd=0;updateDMark();return;
+  }
   S.wid=navigator.geolocation.watchPosition(function(p){
     S.pos=[p.coords.latitude,p.coords.longitude];
     S.spd=Math.round((p.coords.speed||0)*3.6);
@@ -287,15 +417,22 @@ function spawnOthers(){
   var names=["Kamau Flyer","Wairimu Classic","Njoroge Shuttle","Wanjiku Star","Omondi Speed"];
   var rs=["kayole_primary","kayole_primary","rongai_primary","kayole_juja","kayole_tommboya"];
   for(var i=0;i<names.length;i++){
-    var r=R[rs[i]],idx=Math.floor(Math.random()*r.w.length*0.6);
-    var m=L.circleMarker(r.w[idx],{radius:8,fillColor:"#00b0ff",color:"#fff",weight:2,fillOpacity:0.9}).addTo(S.map);
+    var r=R[rs[i]];
+    if(!r||!r.w||r.w.length===0)continue;
+    var idx=Math.floor(Math.random()*r.w.length*0.6);
+    var pos=r.w[idx];
+    if(!isValidCoord(pos))continue;
+    var m=L.circleMarker(pos,{radius:8,fillColor:"#00b0ff",color:"#fff",weight:2,fillOpacity:0.9}).addTo(S.map);
     m.bindPopup("<b>"+names[i]+"</b><br>"+Math.floor(Math.random()*50+10)+" km/h");
     S.others.push({name:names[i],marker:m,route:rs[i],idx:idx,spd:Math.floor(Math.random()*40+15)});
   }
   setInterval(function(){
     for(var i=0;i<S.others.length;i++){
       var o=S.others[i],r=R[o.route];
-      o.idx=Math.min(o.idx+1,r.w.length-1);o.marker.setLatLng(r.w[o.idx]);
+      if(!r||!r.w||r.w.length===0)continue;
+      o.idx=Math.min(o.idx+1,r.w.length-1);
+      var pos=r.w[o.idx];
+      if(isValidCoord(pos))o.marker.setLatLng(pos);
     }
   },3000);
 }
@@ -332,7 +469,7 @@ function calcRoutes(){
     var r=scored[i].r,jc=jams(r),as=avgSpd(r);
     h+='<div class="route-option '+(i===0?"selected":"")+'" onclick="window.selRoute(this,&quot;'+r.id+'&quot;)">';
     h+='<div class="route-option-header"><div class="route-option-name">'+r.n+'</div><div class="route-option-time">~'+estTime(r,as)+' min</div></div>';
-    h+='<div class="route-option-path">'+r.w.length+' segments | Avg: '+as+' km/h</div><div class="route-option-tags">';
+    h+='<div class="route-option-path">'+r.s.length+' stages | Avg: '+as+' km/h</div><div class="route-option-tags">';
     if(i===0)h+='<span class="tag tag-clear">BEST</span>';
     h+=jc===0?'<span class="tag tag-clear">CLEAR</span>':jc<2?'<span class="tag tag-warn">'+jc+' JAM</span>':'<span class="tag tag-jam">'+jc+' JAMS</span>';
     h+='</div></div>';
@@ -345,7 +482,7 @@ window.calcRoutes=calcRoutes;
 function score(r){var s=100,j=jams(r),a=avgSpd(r);s-=j*30;s+=(a-20);if(r.t==="primary")s+=5;return Math.max(0,s)}
 function jams(r){var c=0;for(var i=0;i<r.s.length;i++)for(var j=0;j<S.reports.length;j++)if(S.reports[j].sid===r.s[i].id&&S.reports[j].tp==="jam"&&!S.reports[j].res)c++;return c}
 function avgSpd(r){var t=0,c=0;for(var i=0;i<S.others.length;i++)if(S.others[i].route===r.id){t+=S.others[i].spd;c++}return c===0?35:Math.round(t/c)}
-function estTime(r,as){return Math.round((r.w.length*0.5)/Math.max(as,5)*60)}
+function estTime(r,as){return Math.round((r.w.length*0.3)/Math.max(as,5)*60)}
 
 function selRoute(el,id){
   var opts=document.querySelectorAll(".route-option");
@@ -356,17 +493,27 @@ window.selRoute=selRoute;
 
 function drawRoutes(list){
   clearRoutes();
+  if(!S.map)return;
   for(var i=0;i<list.length;i++){
-    var r=list[i].r,co=i===0?r.t==="primary"?"#00c853":"#ff6b35":"#2a2a3a";
-    var line=L.polyline(r.w,{color:co,weight:i===0?5:3,opacity:i===0?0.9:0.4,lineJoin:"round"}).addTo(S.map);
+    var r=list[i].r;
+    var coords=validCoords(r.w);
+    if(coords.length<2)continue;
+    var co=i===0?r.t==="primary"?"#00c853":"#ff6b35":"#2a2a3a";
+    var line=L.polyline(coords,{color:co,weight:i===0?5:3,opacity:i===0?0.9:0.4,lineJoin:"round"}).addTo(S.map);
     if(i===0)S.rLine=line;else S.rAlt.push(line);
   }
-  if(list.length>0)S.map.fitBounds(list[0].r.w,{padding:[60,60]});
+  if(list.length>0&&list[0].r&&list[0].r.w){
+    var bounds=validCoords(list[0].r.w);
+    if(bounds.length>0){
+      try{S.map.fitBounds(bounds,{padding:[60,60]})}catch(e){}
+    }
+  }
 }
 
 function clearRoutes(){
-  if(S.rLine){S.map.removeLayer(S.rLine);S.rLine=null}
-  for(var i=0;i<S.rAlt.length;i++)S.map.removeLayer(S.rAlt[i]);S.rAlt=[];
+  if(S.rLine&&S.map){S.map.removeLayer(S.rLine);S.rLine=null}
+  for(var i=0;i<S.rAlt.length;i++){if(S.rAlt[i]&&S.map)S.map.removeLayer(S.rAlt[i])}
+  S.rAlt=[];
 }
 
 function startTrip(){
@@ -379,6 +526,7 @@ window.startTrip=startTrip;
 function showActiveTrip(){
   if(!S.trip)return;
   var r=R[S.trip.routeId],el=document.getElementById("sheet-content");
+  if(!r||!r.s)return;
   var dest=D[r.to].n;
   var h='<div class="trip-status"><div class="trip-destination">To: '+dest+'</div><div class="trip-eta">via '+r.n+'</div></div>';
   h+='<div class="segment-bar">';
@@ -394,10 +542,14 @@ function showActiveTrip(){
 }
 
 function updateProgress(){
-  if(!S.trip||!S.trip.active)return;
+  if(!S.trip||!S.trip.active||!S.pos)return;
   var r=R[S.trip.routeId];
+  if(!r||!r.w)return;
   var minDist=999999,closest=0;
-  for(var i=0;i<r.w.length;i++){var d=dist(S.pos,r.w[i]);if(d<minDist){minDist=d;closest=i}}
+  for(var i=0;i<r.w.length;i++){
+    var pos=r.w[i];if(!isValidCoord(pos)||!isValidCoord(S.pos))continue;
+    var d=dist(S.pos,pos);if(d<minDist){minDist=d;closest=i}
+  }
   var segIdx=0;
   for(var i=0;i<r.s.length;i++){if(closest>=r.s[i].a&&closest<=r.s[i].b){segIdx=i;break}}
   S.trip.waypointIdx=segIdx;
@@ -408,7 +560,7 @@ function dist(a,b){var dx=a[0]-b[0],dy=a[1]-b[1];return Math.sqrt(dx*dx+dy*dy)}
 
 function checkReroute(){
   if(!S.trip||!S.trip.active||S.trip.rerouted)return;
-  var r=R[S.trip.routeId];
+  var r=R[S.trip.routeId];if(!r||!r.s)return;
   var ahead=S.trip.waypointIdx+2;
   if(ahead>=r.s.length)return;
   var badSegs=[];
@@ -422,7 +574,7 @@ function checkReroute(){
     var segOthers=0,segSpd=0;
     for(var j=0;j<S.others.length;j++){
       var o=S.others[j];var or=R[o.route];
-      if(or.id===r.id&&o.idx>=seg.a&&o.idx<=seg.b){segOthers++;segSpd+=o.spd}
+      if(or&&or.id===r.id&&o.idx>=seg.a&&o.idx<=seg.b){segOthers++;segSpd+=o.spd}
     }
     if(segOthers>0&&segSpd/segOthers<10)lowSpd=true;
     if(hasJam&&!hasClear&&lowSpd)badSegs.push(seg);
@@ -431,7 +583,7 @@ function checkReroute(){
 }
 
 function suggestReroute(badSeg){
-  var r=R[S.trip.routeId];
+  var r=R[S.trip.routeId];if(!r)return;
   var alts=[];
   for(var k in R){
     var alt=R[k];
@@ -452,10 +604,13 @@ function suggestReroute(badSeg){
 function acceptReroute(newId){
   S.trip.routeId=newId;S.trip.reroutes++;
   S.trip.rerouted=false;
-  var r=R[newId];
+  var r=R[newId];if(!r||!r.w)return;
   clearRoutes();
-  S.rLine=L.polyline(r.w,{color:"#ff6b35",weight:5,opacity:0.9}).addTo(S.map);
-  S.map.fitBounds(r.w,{padding:[60,60]});
+  var coords=validCoords(r.w);
+  if(coords.length>1){
+    S.rLine=L.polyline(coords,{color:"#ff6b35",weight:5,opacity:0.9}).addTo(S.map);
+    try{S.map.fitBounds(coords,{padding:[60,60]})}catch(e){}
+  }
   showActiveTrip();
 }
 window.acceptReroute=acceptReroute;
@@ -468,7 +623,7 @@ window.endTrip=endTrip;
 
 function reportTraffic(){
   if(!S.trip){alert("Start a trip first to report on a segment");return}
-  var r=R[S.trip.routeId];
+  var r=R[S.trip.routeId];if(!r||!r.s)return;
   var el=document.getElementById("sheet-content");
   var h='<div style="font-weight:700;margin-bottom:12px;">Report Traffic Condition</div>';
   h+='<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">';
@@ -490,13 +645,18 @@ function submitReport(tp){
   var sid=document.getElementById("rep-seg").value;
   S.reports.push({sid:sid,tp:tp,ts:Date.now(),res:false,reporter:S.driver.nganyaName});
   var seg=null,r=R[S.trip.routeId];
-  for(var i=0;i<r.s.length;i++)if(r.s[i].id===sid)seg=r.s[i];
-  if(seg){
-    var mid=r.w[Math.floor((seg.a+seg.b)/2)];
-    var col=tp==="jam"?"#ff1744":tp==="police"?"#ffd600":"#ff5252";
-    var m=L.circleMarker(mid,{radius:10,fillColor:col,color:"#fff",weight:2,fillOpacity:0.9}).addTo(S.map);
-    m.bindPopup("<b>"+tp.toUpperCase()+"</b><br>"+seg.n+"<br>by "+S.driver.nganyaName);
-    S.mk.push(m);
+  if(r&&r.s){for(var i=0;i<r.s.length;i++)if(r.s[i].id===sid)seg=r.s[i]}
+  if(seg&&r&&r.w){
+    var midIdx=Math.floor((seg.a+seg.b)/2);
+    if(midIdx>=0&&midIdx<r.w.length){
+      var mid=r.w[midIdx];
+      if(isValidCoord(mid)){
+        var col=tp==="jam"?"#ff1744":tp==="police"?"#ffd600":"#ff5252";
+        var m=L.circleMarker(mid,{radius:10,fillColor:col,color:"#fff",weight:2,fillOpacity:0.9}).addTo(S.map);
+        m.bindPopup("<b>"+tp.toUpperCase()+"</b><br>"+seg.n+"<br>by "+S.driver.nganyaName);
+        S.mk.push(m);
+      }
+    }
   }
   if(S.trip&&S.trip.active)showActiveTrip();else showIdle();
 }
@@ -528,18 +688,25 @@ function runDemoScenario(){
   setTimeout(function(){
     S.trip={routeId:"kayole_primary",active:true,waypointIdx:0,started:Date.now(),reroutes:0};
     var r=R.kayole_primary;
-    S.rLine=L.polyline(r.w,{color:"#00c853",weight:5,opacity:0.9}).addTo(S.map);
-    S.map.fitBounds(r.w,{padding:[60,60]});
+    if(r&&r.w){
+      var coords=validCoords(r.w);
+      if(coords.length>1){
+        S.rLine=L.polyline(coords,{color:"#00c853",weight:5,opacity:0.9}).addTo(S.map);
+        try{S.map.fitBounds(coords,{padding:[60,60]})}catch(e){}
+      }
+    }
     showActiveTrip();
     S.dInt=setInterval(function(){
       if(!S.trip||!S.demo)return;
-      var r=R[S.trip.routeId];
+      var r=R[S.trip.routeId];if(!r||!r.w)return;
       S.trip.waypointIdx=Math.min(S.trip.waypointIdx+1,r.w.length-1);
       S.pos=r.w[S.trip.waypointIdx];
-      S.spd=Math.floor(Math.random()*30+20);
-      document.getElementById("speed-value").textContent=S.spd;
-      updateDMark();
-      S.map.setView(S.pos,15);
+      if(isValidCoord(S.pos)){
+        S.spd=Math.floor(Math.random()*30+20);
+        document.getElementById("speed-value").textContent=S.spd;
+        updateDMark();
+        if(S.map)S.map.setView(S.pos,15);
+      }
       updateProgress();
       var seg=r.s[S.trip.waypointIdx];
       if(seg&&seg.id==="fedha-don"&&S.trip.reroutes===0){
