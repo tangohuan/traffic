@@ -72,7 +72,7 @@ html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:var
 .reroute-desc{font-size:0.8rem;color:var(--text);line-height:1.4;margin-bottom:10px}
 .reroute-actions{display:flex;gap:8px}
 .reroute-actions .btn{flex:1;font-size:0.8rem;padding:10px}
-.demo-banner{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:100;background:rgba(0,176,255,0.15);border:1px solid var(--info);border-radius:50px;padding:8px 18px;font-size:0.75rem;color:var(--info);display:flex;align-items:center;gap:8px}
+.demo-banner{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:100;background:rgba(0,176,255,0.15);border:1px solid var(--info);border-radius:50px;padding:8px 18px;font-size:0.75rem;color:var(--info);display:none;align-items:center;gap:8px}
 .map-legend{position:absolute;bottom:20px;right:16px;z-index:50;background:rgba(7,7,10,0.9);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:0.75rem}
 .legend-item{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .legend-dot{width:8px;height:8px;border-radius:50%}
@@ -80,7 +80,7 @@ html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:var
 .fab{width:48px;height:48px;border-radius:50%;background:var(--surface);border:1px solid var(--border);color:var(--text);display:flex;align-items:center;justify-content:center;font-size:1.2rem;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.4)}
 .fab:hover{background:var(--surface2)}
 .nav-buttons{position:absolute;bottom:calc(55vh + 20px);left:16px;z-index:50;display:flex;flex-direction:column;gap:10px}
-.toggle-demo{position:absolute;top:70px;right:16px;z-index:100;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:0.75rem;cursor:pointer;color:var(--text)}
+.toggle-demo{position:absolute;top:70px;right:16px;z-index:100;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:0.75rem;cursor:pointer;color:var(--text);display:none}
 ::-webkit-scrollbar{width:4px}
 ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
 </style>
@@ -122,8 +122,8 @@ html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:var
       <label>Vehicle Reg (optional)</label>
       <input type="text" id="vehicle-reg" placeholder="e.g. KXX 123X">
     </div>
-    <button class="btn btn-primary" onclick="doLogin()">Enter System</button>
-    <button class="btn btn-secondary" style="margin-top:10px;" onclick="startDemo()">Run Demo Scenario</button>
+    <button class="btn btn-primary" onclick="window.doLogin()">Enter System</button>
+    <button class="btn btn-secondary" style="margin-top:10px;" onclick="window.startDemo()">Run Demo Scenario</button>
   </div>
 </div>
 
@@ -142,14 +142,14 @@ html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:var
       <div class="speed-label">km/h</div>
     </div>
   </div>
-  <div class="demo-banner" id="demo-banner" style="display:none;"><span>DEMO MODE</span> - Simulated trip</div>
-  <button class="toggle-demo" id="btn-demo" onclick="toggleDemo()" style="display:none;">Stop Demo</button>
+  <div class="demo-banner" id="demo-banner"><span>DEMO MODE</span> - Simulated trip</div>
+  <button class="toggle-demo" id="btn-demo" onclick="window.toggleDemo()">Stop Demo</button>
   <div class="nav-buttons">
-    <button class="fab" onclick="centerOnMe()" title="Center">&#9673;</button>
-    <button class="fab" onclick="showPlanTrip()" title="Plan">&#9992;</button>
+    <button class="fab" onclick="window.centerOnMe()" title="Center">&#9673;</button>
+    <button class="fab" onclick="window.showPlanTrip()" title="Plan">&#9992;</button>
   </div>
   <div class="fab-container">
-    <button class="fab" onclick="reportTraffic()" title="Report" style="background:var(--jam);border-color:var(--jam);">&#9888;</button>
+    <button class="fab" onclick="window.reportTraffic()" title="Report" style="background:var(--jam);border-color:var(--jam);">&#9888;</button>
   </div>
   <div class="map-legend">
     <div class="legend-item"><div class="legend-dot" style="background:var(--accent2)"></div> You</div>
@@ -166,8 +166,6 @@ html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:var
 </div>
 
 <script>
-(function(){
-"use strict";
 
 var D={
   kayole:{n:"Kayole Junction",c:[-1.267,36.914]},
@@ -239,6 +237,7 @@ function doLogin(){
   localStorage.setItem("mtaa_driver",JSON.stringify(S.driver));
   enterMain();
 }
+window.doLogin=doLogin;
 
 function enterMain(){
   document.getElementById("screen-login").classList.remove("active");
@@ -262,6 +261,7 @@ function initMap(){
 }
 
 function centerOnMe(){if(S.pos)S.map.setView(S.pos,16)}
+window.centerOnMe=centerOnMe;
 
 var dMark=null;
 function updateDMark(){
@@ -310,12 +310,13 @@ function showPlanTrip(){
   var el=document.getElementById("sheet-content");
   var h='<div class="planner-form">';
   h+='<div class="location-field"><div class="location-dot dot-from"></div><input type="text" value="'+(S.pos?"Current Location":D.kayole.n)+'" readonly></div>';
-  h+='<div class="location-field"><div class="location-dot dot-to"></div><select id="plan-to" onchange="calcRoutes()"><option value="">Select destination...</option>';
+  h+='<div class="location-field"><div class="location-dot dot-to"></div><select id="plan-to" onchange="window.calcRoutes()"><option value="">Select destination...</option>';
   var dests=S.driver.route==="rongai125"?[["railways","Railways / Naivas"],["nairobi_west","Nairobi West"],["langata","Langata"]]:[["busstation","Bus Station, Temple Rd"],["makadara","Makadara"],["buruburu","Buruburu"],["ngara","Ngara"],["muthurwa","Muthurwa Market"]];
   for(var i=0;i<dests.length;i++)h+='<option value="'+dests[i][0]+'">'+dests[i][1]+'</option>';
   h+='</select></div></div><div id="route-results"></div>';
   el.innerHTML=h;
 }
+window.showPlanTrip=showPlanTrip;
 
 function calcRoutes(){
   var to=document.getElementById("plan-to").value;if(!to)return;
@@ -329,16 +330,17 @@ function calcRoutes(){
   var h='<div class="route-options">';
   for(var i=0;i<scored.length;i++){
     var r=scored[i].r,jc=jams(r),as=avgSpd(r);
-    h+='<div class="route-option '+(i===0?"selected":"")+'" onclick="selRoute(this,&quot;'+r.id+'&quot;)">';
+    h+='<div class="route-option '+(i===0?"selected":"")+'" onclick="window.selRoute(this,&quot;'+r.id+'&quot;)">';
     h+='<div class="route-option-header"><div class="route-option-name">'+r.n+'</div><div class="route-option-time">~'+estTime(r,as)+' min</div></div>';
     h+='<div class="route-option-path">'+r.w.length+' segments | Avg: '+as+' km/h</div><div class="route-option-tags">';
     if(i===0)h+='<span class="tag tag-clear">BEST</span>';
     h+=jc===0?'<span class="tag tag-clear">CLEAR</span>':jc<2?'<span class="tag tag-warn">'+jc+' JAM</span>':'<span class="tag tag-jam">'+jc+' JAMS</span>';
     h+='</div></div>';
   }
-  h+='</div><button class="btn btn-primary" style="margin-top:14px;" onclick="startTrip()">Start Trip</button>';
+  h+='</div><button class="btn btn-primary" style="margin-top:14px;" onclick="window.startTrip()">Start Trip</button>';
   c.innerHTML=h;drawRoutes(scored);
 }
+window.calcRoutes=calcRoutes;
 
 function score(r){var s=100,j=jams(r),a=avgSpd(r);s-=j*30;s+=(a-20);if(r.t==="primary")s+=5;return Math.max(0,s)}
 function jams(r){var c=0;for(var i=0;i<r.s.length;i++)for(var j=0;j<S.reports.length;j++)if(S.reports[j].sid===r.s[i].id&&S.reports[j].tp==="jam"&&!S.reports[j].res)c++;return c}
@@ -346,9 +348,11 @@ function avgSpd(r){var t=0,c=0;for(var i=0;i<S.others.length;i++)if(S.others[i].
 function estTime(r,as){return Math.round((r.w.length*0.5)/Math.max(as,5)*60)}
 
 function selRoute(el,id){
-  document.querySelectorAll(".route-option").forEach(function(e){e.classList.remove("selected")});
+  var opts=document.querySelectorAll(".route-option");
+  for(var i=0;i<opts.length;i++)opts[i].classList.remove("selected");
   el.classList.add("selected");S.trip={routeId:id,started:Date.now(),reroutes:0};
 }
+window.selRoute=selRoute;
 
 function drawRoutes(list){
   clearRoutes();
@@ -370,6 +374,7 @@ function startTrip(){
   S.trip.active=true;S.trip.waypointIdx=0;
   showActiveTrip();
 }
+window.startTrip=startTrip;
 
 function showActiveTrip(){
   if(!S.trip)return;
@@ -384,24 +389,17 @@ function showActiveTrip(){
     h+='<div class="segment '+cls+'"></div>';
   }
   h+='</div><div class="segment-labels"><span>'+r.s[0].n+'</span><span>'+r.s[r.s.length-1].n+'</span></div>';
-  h+='<div style="display:flex;gap:10px;margin-top:16px;"><button class="btn btn-primary" onclick="endTrip()">End Trip</button><button class="btn btn-secondary" onclick="showPlanTrip()">Reroute</button></div>';
+  h+='<div style="display:flex;gap:10px;margin-top:16px;"><button class="btn btn-primary" onclick="window.endTrip()">End Trip</button><button class="btn btn-secondary" onclick="window.showPlanTrip()">Reroute</button></div>';
   el.innerHTML=h;
 }
 
 function updateProgress(){
   if(!S.trip||!S.trip.active)return;
   var r=R[S.trip.routeId];
-  // Find closest waypoint
   var minDist=999999,closest=0;
-  for(var i=0;i<r.w.length;i++){
-    var d=dist(S.pos,r.w[i]);
-    if(d<minDist){minDist=d;closest=i}
-  }
-  // Map to segment
+  for(var i=0;i<r.w.length;i++){var d=dist(S.pos,r.w[i]);if(d<minDist){minDist=d;closest=i}}
   var segIdx=0;
-  for(var i=0;i<r.s.length;i++){
-    if(closest>=r.s[i].a&&closest<=r.s[i].b){segIdx=i;break}
-  }
+  for(var i=0;i<r.s.length;i++){if(closest>=r.s[i].a&&closest<=r.s[i].b){segIdx=i;break}}
   S.trip.waypointIdx=segIdx;
   showActiveTrip();
 }
@@ -411,56 +409,41 @@ function dist(a,b){var dx=a[0]-b[0],dy=a[1]-b[1];return Math.sqrt(dx*dx+dy*dy)}
 function checkReroute(){
   if(!S.trip||!S.trip.active||S.trip.rerouted)return;
   var r=R[S.trip.routeId];
-  // Look ahead 2 segments
   var ahead=S.trip.waypointIdx+2;
   if(ahead>=r.s.length)return;
-
   var badSegs=[];
   for(var i=S.trip.waypointIdx+1;i<=ahead&&i<r.s.length;i++){
     var seg=r.s[i];
     var hasJam=false,hasClear=false,lowSpd=false;
     for(var j=0;j<S.reports.length;j++){
       var rep=S.reports[j];
-      if(rep.sid===seg.id){
-        if(rep.tp==="jam"&&!rep.res)hasJam=true;
-        if(rep.tp==="clear"&&(Date.now()-rep.ts)<600000)hasClear=true;
-      }
+      if(rep.sid===seg.id){if(rep.tp==="jam"&&!rep.res)hasJam=true;if(rep.tp==="clear"&&(Date.now()-rep.ts)<600000)hasClear=true}
     }
-    // Check other nganya speeds on this segment
     var segOthers=0,segSpd=0;
     for(var j=0;j<S.others.length;j++){
       var o=S.others[j];var or=R[o.route];
       if(or.id===r.id&&o.idx>=seg.a&&o.idx<=seg.b){segOthers++;segSpd+=o.spd}
     }
     if(segOthers>0&&segSpd/segOthers<10)lowSpd=true;
-
     if(hasJam&&!hasClear&&lowSpd)badSegs.push(seg);
   }
-
-  if(badSegs.length>0){
-    suggestReroute(badSegs[0]);
-  }
+  if(badSegs.length>0)suggestReroute(badSegs[0]);
 }
 
 function suggestReroute(badSeg){
   var r=R[S.trip.routeId];
-  // Find alternative route
   var alts=[];
   for(var k in R){
     var alt=R[k];
-    if(alt.f===r.f&&alt.to===r.to&&alt.id!==r.id){
-      var altJams=jams(alt);
-      if(altJams===0)alts.push(alt);
-    }
+    if(alt.f===r.f&&alt.to===r.to&&alt.id!==r.id){var altJams=jams(alt);if(altJams===0)alts.push(alt)}
   }
   if(alts.length===0)return;
-
   var best=alts[0];
   var el=document.getElementById("sheet-content");
   var h='<div class="reroute-banner">';
   h+='<div class="reroute-title">REROUTE SUGGESTED</div>';
-  h+='<div class="reroute-desc">Heavy jam ahead at <b>'+badSeg.n+'</b>. No clear reports. Other nganyas crawling at <10 km/h. Switch to <b>'+best.n+'</b>?</div>';
-  h+='<div class="reroute-actions"><button class="btn btn-primary" onclick="acceptReroute(&quot;'+best.id+'&quot;)">Accept Reroute</button><button class="btn btn-secondary" onclick="dismissReroute()">Stay Course</button></div>';
+  h+='<div class="reroute-desc">Heavy jam ahead at <b>'+badSeg.n+'</b>. No clear reports. Other nganyas crawling at &lt;10 km/h. Switch to <b>'+best.n+'</b>?</div>';
+  h+='<div class="reroute-actions"><button class="btn btn-primary" onclick="window.acceptReroute(&quot;'+best.id+'&quot;)">Accept Reroute</button><button class="btn btn-secondary" onclick="window.dismissReroute()">Stay Course</button></div>';
   h+='</div>';
   el.innerHTML=h+el.innerHTML;
   S.trip.rerouted=true;
@@ -475,9 +458,13 @@ function acceptReroute(newId){
   S.map.fitBounds(r.w,{padding:[60,60]});
   showActiveTrip();
 }
+window.acceptReroute=acceptReroute;
 
 function dismissReroute(){S.trip.rerouted=true;showActiveTrip()}
+window.dismissReroute=dismissReroute;
+
 function endTrip(){S.trip=null;clearRoutes();showIdle()}
+window.endTrip=endTrip;
 
 function reportTraffic(){
   if(!S.trip){alert("Start a trip first to report on a segment");return}
@@ -486,25 +473,22 @@ function reportTraffic(){
   var h='<div style="font-weight:700;margin-bottom:12px;">Report Traffic Condition</div>';
   h+='<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">';
   h+='<select id="rep-seg" style="padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);">';
-  for(var i=0;i<r.s.length;i++){
-    var seg=r.s[i];
-    h+='<option value="'+seg.id+'">'+seg.n+'</option>';
-  }
+  for(var i=0;i<r.s.length;i++){var seg=r.s[i];h+='<option value="'+seg.id+'">'+seg.n+'</option>'}
   h+='</select></div>';
   h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">';
-  h+='<button class="btn btn-secondary" onclick="submitReport(&quot;clear&quot;)" style="background:rgba(0,200,83,0.1);border-color:var(--accent2);color:var(--accent2);">Clear</button>';
-  h+='<button class="btn btn-secondary" onclick="submitReport(&quot;jam&quot;)" style="background:rgba(255,23,68,0.1);border-color:var(--jam);color:var(--jam);">Jam</button>';
-  h+='<button class="btn btn-secondary" onclick="submitReport(&quot;police&quot;)" style="background:rgba(255,214,0,0.1);border-color:var(--warn);color:var(--warn);">Police</button>';
-  h+='<button class="btn btn-secondary" onclick="submitReport(&quot;accident&quot;)" style="background:rgba(255,82,82,0.1);border-color:#ff5252;color:#ff5252;">Accident</button>';
+  h+='<button class="btn btn-secondary" onclick="window.submitReport(&quot;clear&quot;)" style="background:rgba(0,200,83,0.1);border-color:var(--accent2);color:var(--accent2);">Clear</button>';
+  h+='<button class="btn btn-secondary" onclick="window.submitReport(&quot;jam&quot;)" style="background:rgba(255,23,68,0.1);border-color:var(--jam);color:var(--jam);">Jam</button>';
+  h+='<button class="btn btn-secondary" onclick="window.submitReport(&quot;police&quot;)" style="background:rgba(255,214,0,0.1);border-color:var(--warn);color:var(--warn);">Police</button>';
+  h+='<button class="btn btn-secondary" onclick="window.submitReport(&quot;accident&quot;)" style="background:rgba(255,82,82,0.1);border-color:#ff5252;color:#ff5252;">Accident</button>';
   h+='</div>';
-  h+='<button class="btn btn-secondary" onclick="showActiveTrip()">Cancel</button>';
+  h+='<button class="btn btn-secondary" onclick="window.showActiveTrip()">Cancel</button>';
   el.innerHTML=h;
 }
+window.reportTraffic=reportTraffic;
 
 function submitReport(tp){
   var sid=document.getElementById("rep-seg").value;
   S.reports.push({sid:sid,tp:tp,ts:Date.now(),res:false,reporter:S.driver.nganyaName});
-  // Add visual marker
   var seg=null,r=R[S.trip.routeId];
   for(var i=0;i<r.s.length;i++)if(r.s[i].id===sid)seg=r.s[i];
   if(seg){
@@ -516,10 +500,8 @@ function submitReport(tp){
   }
   if(S.trip&&S.trip.active)showActiveTrip();else showIdle();
 }
+window.submitReport=submitReport;
 
-// =========================
-// DEMO MODE
-// =========================
 function startDemo(){
   S.driver={nganyaName:"Mbugua Express",route:"kayole",reg:"KXX 123X",id:"demo"};
   enterMain();
@@ -528,6 +510,7 @@ function startDemo(){
   S.demo=true;
   runDemoScenario();
 }
+window.startDemo=startDemo;
 
 function toggleDemo(){
   if(S.demo){
@@ -538,20 +521,16 @@ function toggleDemo(){
     S.trip=null;clearRoutes();showIdle();
   }
 }
+window.toggleDemo=toggleDemo;
 
 function runDemoScenario(){
-  // Step 1: Plan trip from Kayole to Bus Station
   S.pos=[-1.267,36.914];S.spd=0;updateDMark();
-
   setTimeout(function(){
-    // Auto-select primary route
     S.trip={routeId:"kayole_primary",active:true,waypointIdx:0,started:Date.now(),reroutes:0};
     var r=R.kayole_primary;
     S.rLine=L.polyline(r.w,{color:"#00c853",weight:5,opacity:0.9}).addTo(S.map);
     S.map.fitBounds(r.w,{padding:[60,60]});
     showActiveTrip();
-
-    // Start moving
     S.dInt=setInterval(function(){
       if(!S.trip||!S.demo)return;
       var r=R[S.trip.routeId];
@@ -562,31 +541,22 @@ function runDemoScenario(){
       updateDMark();
       S.map.setView(S.pos,15);
       updateProgress();
-
-      // Demo triggers
       var seg=r.s[S.trip.waypointIdx];
       if(seg&&seg.id==="fedha-don"&&S.trip.reroutes===0){
-        // Trigger jam report at Caltex-Donholm
         S.reports.push({sid:"fedha-don",tp:"jam",ts:Date.now(),res:false,reporter:"Spotter"});
-        // Slow down other nganyas
         for(var i=0;i<S.others.length;i++)if(S.others[i].route==="kayole_primary")S.others[i].spd=5;
         checkReroute();
       }
-
       if(S.trip.waypointIdx>=r.w.length-1){
         clearInterval(S.dInt);S.dInt=null;
         document.getElementById("sheet-content").innerHTML='<div style="text-align:center;padding:30px;"><div style="font-size:1.3rem;font-weight:700;color:var(--accent2);">Arrived!</div><div style="color:var(--muted);margin-top:8px;">Bus Station, Temple Road</div></div>';
       }
     },2000);
-
   },1000);
 }
 
-// Load saved driver
 var saved=localStorage.getItem("mtaa_driver");
 if(saved){S.driver=JSON.parse(saved);}
-
-})();
 </script>
 </body>
 </html>
