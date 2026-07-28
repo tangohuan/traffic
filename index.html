@@ -1,736 +1,591 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MtaaWatch V2</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        :root {
-            --bg: #0a0a0f;
-            --panel: #12121a;
-            --border: #2a2a3a;
-            --text: #e0e0e0;
-            --muted: #888;
-            --accent: #ff6b35;
-            --clear: #00c853;
-            --jam: #ff1744;
-            --warn: #ffd600;
-            --shortcut: #00b0ff;
-        }
-        body {
-            font-family: 'Segoe UI', system-ui, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            height: 100vh;
-            overflow: hidden;
-        }
-        #app { display: flex; height: 100vh; }
-        #sidebar {
-            width: 420px;
-            background: var(--panel);
-            border-right: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            overflow-y: auto;
-        }
-        .header {
-            padding: 20px;
-            border-bottom: 1px solid var(--border);
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-        }
-        .header h1 {
-            font-size: 1.4rem;
-            color: var(--accent);
-            letter-spacing: -0.5px;
-        }
-        .header p {
-            font-size: 0.8rem;
-            color: var(--muted);
-            margin-top: 4px;
-        }
-        .route-tabs {
-            display: flex;
-            gap: 8px;
-            padding: 16px 20px;
-            border-bottom: 1px solid var(--border);
-        }
-        .route-tab {
-            flex: 1;
-            padding: 12px;
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--muted);
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            font-weight: 600;
-            transition: all 0.2s;
-        }
-        .route-tab.active {
-            background: var(--accent);
-            color: #fff;
-            border-color: var(--accent);
-        }
-        .section {
-            padding: 16px 20px;
-            border-bottom: 1px solid var(--border);
-        }
-        .section-title {
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            color: var(--muted);
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .section-title::before {
-            content: '';
-            display: inline-block;
-            width: 8px;
-            height: 8px;
-            border-radius: 2px;
-            background: var(--accent);
-        }
-        .stage-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-        .stage-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 12px;
-            background: rgba(255,255,255,0.03);
-            border-radius: 8px;
-            border-left: 3px solid var(--border);
-            font-size: 0.85rem;
-        }
-        .stage-item.cbd-entry { border-left-color: var(--clear); }
-        .stage-item.cbd-core { border-left-color: var(--warn); }
-        .stage-item.cbd-exit { border-left-color: var(--accent); }
-        .stage-num {
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            background: var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.7rem;
-            font-weight: 700;
-            flex-shrink: 0;
-        }
-        .stage-name { flex: 1; }
-        .stage-tag {
-            font-size: 0.65rem;
-            padding: 2px 8px;
-            border-radius: 4px;
-            background: rgba(255,255,255,0.05);
-            color: var(--muted);
-        }
-        .gate-card {
-            background: rgba(255,255,255,0.03);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 14px;
-            margin-bottom: 10px;
-        }
-        .gate-card.primary { border-color: var(--clear); }
-        .gate-card.alt { border-color: var(--shortcut); }
-        .gate-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-        }
-        .gate-name {
-            font-weight: 600;
-            font-size: 0.9rem;
-        }
-        .gate-badge {
-            font-size: 0.65rem;
-            padding: 3px 10px;
-            border-radius: 20px;
-            font-weight: 700;
-        }
-        .badge-primary { background: rgba(0,200,83,0.15); color: var(--clear); }
-        .badge-alt { background: rgba(0,176,255,0.15); color: var(--shortcut); }
-        .gate-path {
-            font-size: 0.8rem;
-            color: var(--muted);
-            line-height: 1.5;
-        }
-        .gate-note {
-            font-size: 0.75rem;
-            color: var(--warn);
-            margin-top: 8px;
-            font-style: italic;
-        }
-        .shortcut-card {
-            background: linear-gradient(135deg, rgba(0,176,255,0.05), transparent);
-            border: 1px dashed var(--shortcut);
-            border-radius: 10px;
-            padding: 14px;
-            margin-bottom: 10px;
-        }
-        .shortcut-name {
-            color: var(--shortcut);
-            font-weight: 700;
-            font-size: 0.85rem;
-            margin-bottom: 6px;
-        }
-        .shortcut-desc {
-            font-size: 0.8rem;
-            color: var(--muted);
-            line-height: 1.5;
-        }
-        .shortcut-risk {
-            font-size: 0.7rem;
-            margin-top: 8px;
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 4px;
-            background: rgba(255,214,0,0.1);
-            color: var(--warn);
-        }
-        .spotter-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-        .spotter-btn {
-            padding: 10px;
-            border: 1px solid var(--border);
-            background: rgba(255,255,255,0.03);
-            color: var(--text);
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.8rem;
-            transition: all 0.2s;
-        }
-        .spotter-btn:hover { background: rgba(255,255,255,0.08); }
-        .spotter-btn.clear:hover { border-color: var(--clear); color: var(--clear); }
-        .spotter-btn.jam:hover { border-color: var(--jam); color: var(--jam); }
-        .spotter-btn.police:hover { border-color: var(--warn); color: var(--warn); }
-        .spotter-btn.accident:hover { border-color: #ff5252; color: #ff5252; }
-        #map-container {
-            flex: 1;
-            position: relative;
-        }
-        #map { height: 100%; width: 100%; background: #1a1a2e; }
-        .map-legend {
-            position: absolute;
-            bottom: 20px;
-            right: 20px;
-            background: rgba(10,10,15,0.95);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 16px;
-            z-index: 1000;
-            backdrop-filter: blur(10px);
-        }
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 0.8rem;
-            margin-bottom: 8px;
-        }
-        .legend-line {
-            width: 24px;
-            height: 3px;
-            border-radius: 2px;
-        }
-        .status-bar {
-            position: absolute;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(10,10,15,0.95);
-            border: 1px solid var(--border);
-            border-radius: 50px;
-            padding: 10px 24px;
-            z-index: 1000;
-            display: flex;
-            gap: 20px;
-            align-items: center;
-            backdrop-filter: blur(10px);
-        }
-        .status-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.85rem;
-        }
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-        }
-        #sidebar::-webkit-scrollbar { width: 6px; }
-        #sidebar::-webkit-scrollbar-track { background: transparent; }
-        #sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MtaaWatch Navigator</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#07070a;--surface:#12121a;--surface2:#1a1a25;--border:#2a2a3a;--text:#e8e8f0;--muted:#7a7a8a;--accent:#ff6b35;--accent2:#00c853;--jam:#ff1744;--warn:#ffd600;--info:#00b0ff}
+html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+#app{position:relative;width:100%;height:100%}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;z-index:10}
+.screen.active{display:flex}
+#screen-login{background:linear-gradient(180deg,#0a0a14 0%,#12121f 100%);align-items:center;justify-content:center;padding:24px}
+.login-card{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px 24px}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo h1{font-size:1.8rem;color:var(--accent);letter-spacing:-1px}
+.login-logo p{font-size:0.8rem;color:var(--muted);margin-top:4px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.form-group input,.form-group select{width:100%;padding:12px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:0.95rem;outline:none}
+.form-group input:focus,.form-group select:focus{border-color:var(--accent)}
+.btn{width:100%;padding:14px;border:none;border-radius:10px;font-size:0.95rem;font-weight:700;cursor:pointer;transition:all 0.2s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#ff8555}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+#map{position:absolute;inset:0;z-index:1;background:#0a0a14}
+.top-bar{position:absolute;top:0;left:0;right:0;z-index:100;background:linear-gradient(180deg,rgba(7,7,10,0.95) 0%,rgba(7,7,10,0.6) 100%);backdrop-filter:blur(12px);padding:12px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,0.05)}
+.driver-pill{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:50px;padding:6px 14px;font-size:0.85rem}
+.driver-avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem}
+.driver-info{line-height:1.3}
+.driver-name{font-weight:600}
+.driver-route{font-size:0.7rem;color:var(--muted)}
+.speed-badge{margin-left:auto;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:8px 14px;text-align:center;min-width:70px}
+.speed-value{font-size:1.3rem;font-weight:800;color:var(--accent2)}
+.speed-label{font-size:0.6rem;color:var(--muted);text-transform:uppercase}
+.bottom-sheet{position:absolute;bottom:0;left:0;right:0;z-index:100;background:var(--surface);border-top:1px solid var(--border);border-radius:20px 20px 0 0;max-height:55vh;transition:transform 0.3s ease}
+.sheet-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:10px auto}
+.sheet-content{padding:0 16px 20px;overflow-y:auto;max-height:calc(55vh - 24px)}
+.planner-form{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.location-field{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.location-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.dot-from{background:var(--accent2)}.dot-to{background:var(--jam)}
+.location-field input,.location-field select{flex:1;background:transparent;border:none;color:var(--text);font-size:0.95rem;outline:none}
+.route-options{display:flex;flex-direction:column;gap:10px}
+.route-option{background:var(--surface2);border:2px solid var(--border);border-radius:14px;padding:14px;cursor:pointer;transition:all 0.2s}
+.route-option:hover{border-color:var(--accent)}
+.route-option.selected{border-color:var(--accent);background:rgba(255,107,53,0.08)}
+.route-option-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.route-option-name{font-weight:700;font-size:0.9rem}
+.route-option-time{font-size:0.8rem;color:var(--muted)}
+.route-option-path{font-size:0.8rem;color:var(--muted);line-height:1.4}
+.route-option-tags{display:flex;gap:6px;margin-top:8px}
+.tag{font-size:0.65rem;padding:3px 10px;border-radius:20px;font-weight:700}
+.tag-clear{background:rgba(0,200,83,0.12);color:var(--accent2)}
+.tag-jam{background:rgba(255,23,68,0.12);color:var(--jam)}
+.tag-warn{background:rgba(255,214,0,0.12);color:var(--warn)}
+.trip-status{text-align:center;margin-bottom:16px}
+.trip-destination{font-size:1.1rem;font-weight:700}
+.trip-eta{font-size:0.85rem;color:var(--muted);margin-top:4px}
+.segment-bar{display:flex;align-items:center;gap:4px;margin:16px 0}
+.segment{flex:1;height:6px;border-radius:3px;background:var(--border);transition:all 0.3s}
+.segment.done{background:var(--accent2)}
+.segment.current{background:var(--accent);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+.segment-labels{display:flex;justify-content:space-between;font-size:0.65rem;color:var(--muted);margin-top:4px}
+.reroute-banner{background:linear-gradient(135deg,rgba(255,23,68,0.15),rgba(255,107,53,0.1));border:1px solid var(--jam);border-radius:14px;padding:14px;margin-bottom:16px;animation:slideIn 0.4s ease}
+@keyframes slideIn{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.reroute-title{color:var(--jam);font-weight:700;font-size:0.9rem;margin-bottom:6px}
+.reroute-desc{font-size:0.8rem;color:var(--text);line-height:1.4;margin-bottom:10px}
+.reroute-actions{display:flex;gap:8px}
+.reroute-actions .btn{flex:1;font-size:0.8rem;padding:10px}
+.demo-banner{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:100;background:rgba(0,176,255,0.15);border:1px solid var(--info);border-radius:50px;padding:8px 18px;font-size:0.75rem;color:var(--info);display:flex;align-items:center;gap:8px}
+.map-legend{position:absolute;bottom:20px;right:16px;z-index:50;background:rgba(7,7,10,0.9);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:0.75rem}
+.legend-item{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.legend-dot{width:8px;height:8px;border-radius:50%}
+.fab-container{position:absolute;bottom:calc(55vh + 20px);right:16px;z-index:50;display:flex;flex-direction:column;gap:10px}
+.fab{width:48px;height:48px;border-radius:50%;background:var(--surface);border:1px solid var(--border);color:var(--text);display:flex;align-items:center;justify-content:center;font-size:1.2rem;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.4)}
+.fab:hover{background:var(--surface2)}
+.nav-buttons{position:absolute;bottom:calc(55vh + 20px);left:16px;z-index:50;display:flex;flex-direction:column;gap:10px}
+.toggle-demo{position:absolute;top:70px;right:16px;z-index:100;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:0.75rem;cursor:pointer;color:var(--text)}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+</style>
 <base target="_blank">
 </head>
 <body>
-    <div id="app">
-        <div id="sidebar">
-            <div class="header">
-                <h1>MtaaWatch V2</h1>
-                <p>CBD Entry/Exit Engine - Spotter Verified Only</p>
-            </div>
-            <div class="route-tabs">
-                <button class="route-tab active" id="tab-rongai125" onclick="switchRoute('rongai125')">Rongai 125</button>
-                <button class="route-tab" id="tab-kayole" onclick="switchRoute('kayole')">Kayole Jct</button>
-            </div>
-            <div id="route-content"></div>
-            <div class="section">
-                <div class="section-title">Spotter Report</div>
-                <div class="spotter-grid">
-                    <button class="spotter-btn clear" onclick="reportStatus('clear')">Clear</button>
-                    <button class="spotter-btn jam" onclick="reportStatus('jam')">Jammed</button>
-                    <button class="spotter-btn police" onclick="reportStatus('police')">Police</button>
-                    <button class="spotter-btn accident" onclick="reportStatus('accident')">Accident</button>
-                </div>
-            </div>
-        </div>
-        <div id="map-container">
-            <div id="map"></div>
-            <div class="status-bar">
-                <div class="status-item">
-                    <div class="status-dot" style="background:#00c853" id="status-dot"></div>
-                    <span id="status-text">Route Clear</span>
-                </div>
-                <div class="status-item" style="color:#888;font-size:0.75rem;">
-                    Last update: <span id="last-update">Just now</span>
-                </div>
-            </div>
-            <div class="map-legend">
-                <div class="legend-item"><div class="legend-line" style="background:#00c853"></div> Main Route</div>
-                <div class="legend-item"><div class="legend-line" style="background:#00b0ff"></div> Shortcut</div>
-                <div class="legend-item"><div class="legend-line" style="background:#ff1744"></div> Jammed</div>
-                <div class="legend-item"><div class="legend-line" style="background:#ffd600;opacity:0.5"></div> CBD Zone</div>
-            </div>
-        </div>
+<div id="app">
+
+<div id="screen-login" class="screen active">
+  <div class="login-card">
+    <div class="login-logo"><h1>MtaaWatch</h1><p>Nganya Navigator - Spotter Powered</p></div>
+    <div class="form-group">
+      <label>Nganya Name</label>
+      <select id="nganya-name">
+        <option value="">Select your nganya...</option>
+        <option value="Mbugua Express">Mbugua Express</option>
+        <option value="Kamau Flyer">Kamau Flyer</option>
+        <option value="Wairimu Classic">Wairimu Classic</option>
+        <option value="Njoroge Shuttle">Njoroge Shuttle</option>
+        <option value="Wanjiku Star">Wanjiku Star</option>
+        <option value="Omondi Speed">Omondi Speed</option>
+        <option value="Akinyi Connect">Akinyi Connect</option>
+        <option value="Mutua Direct">Mutua Direct</option>
+        <option value="custom">Other (type below)</option>
+      </select>
+      <input type="text" id="nganya-custom" placeholder="Enter nganya name" style="margin-top:8px;display:none;">
     </div>
+    <div class="form-group">
+      <label>Your Route</label>
+      <select id="driver-route">
+        <option value="rongai125">Rongai 125 (Tumaini - Railways)</option>
+        <option value="kayole" selected>Kayole Junction - Bus Station</option>
+        <option value="buruburu">Buruburu - CBD</option>
+        <option value="komarock">Komarock - CBD</option>
+        <option value="ngong">Ngong Town - CBD</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Vehicle Reg (optional)</label>
+      <input type="text" id="vehicle-reg" placeholder="e.g. KXX 123X">
+    </div>
+    <button class="btn btn-primary" onclick="doLogin()">Enter System</button>
+    <button class="btn btn-secondary" style="margin-top:10px;" onclick="startDemo()">Run Demo Scenario</button>
+  </div>
+</div>
+
+<div id="screen-main" class="screen">
+  <div id="map"></div>
+  <div class="top-bar">
+    <div class="driver-pill">
+      <div class="driver-avatar" id="driver-avatar">M</div>
+      <div class="driver-info">
+        <div class="driver-name" id="driver-name">Mbugua Express</div>
+        <div class="driver-route" id="driver-route-label">Kayole - Bus Station</div>
+      </div>
+    </div>
+    <div class="speed-badge">
+      <div class="speed-value" id="speed-value">0</div>
+      <div class="speed-label">km/h</div>
+    </div>
+  </div>
+  <div class="demo-banner" id="demo-banner" style="display:none;"><span>DEMO MODE</span> - Simulated trip</div>
+  <button class="toggle-demo" id="btn-demo" onclick="toggleDemo()" style="display:none;">Stop Demo</button>
+  <div class="nav-buttons">
+    <button class="fab" onclick="centerOnMe()" title="Center">&#9673;</button>
+    <button class="fab" onclick="showPlanTrip()" title="Plan">&#9992;</button>
+  </div>
+  <div class="fab-container">
+    <button class="fab" onclick="reportTraffic()" title="Report" style="background:var(--jam);border-color:var(--jam);">&#9888;</button>
+  </div>
+  <div class="map-legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent2)"></div> You</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--info)"></div> Nganya</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--jam)"></div> Jam</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--warn)"></div> Police</div>
+  </div>
+  <div class="bottom-sheet" id="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-content" id="sheet-content"></div>
+  </div>
+</div>
+
+</div>
 
 <script>
-(function() {
-    "use strict";
+(function(){
+"use strict";
 
-    var ROUTES = {
-        rongai125: {
-            id: "rongai125",
-            name: "Rongai 125",
-            origin: "Tumaini, Rongai",
-            destination: "Naivas Stage, Railways",
-            color: "#ff6b35",
-            stages: [
-                { name: "Tumaini Stage", type: "origin", coords: [-1.397, 36.763] },
-                { name: "Ole Kasasi", type: "suburban", coords: [-1.392, 36.768] },
-                { name: "Rongai Town Centre", type: "suburban", coords: [-1.390, 36.770] },
-                { name: "Laiser Hill", type: "suburban", coords: [-1.385, 36.775] },
-                { name: "Magadi Rd / Bomas Jct", type: "suburban", coords: [-1.365, 36.785] },
-                { name: "Langata Rd / Carnivore", type: "suburban", coords: [-1.340, 36.800] },
-                { name: "Wilson Airport Roundabout", type: "suburban", coords: [-1.320, 36.815] },
-                { name: "Mbagathi Way / Nairobi West", type: "cbd-entry", coords: [-1.305, 36.820] },
-                { name: "Haile Selassie Ave", type: "cbd-core", coords: [-1.292, 36.825] },
-                { name: "Railways / Naivas Stage", type: "destination", coords: [-1.289, 36.827] }
-            ],
-            cbdEntry: [
-                {
-                    name: "Primary: Mbagathi to Haile Selassie",
-                    type: "primary",
-                    path: "Mbagathi Way > Nairobi West > Haile Selassie Ave > Railways",
-                    notes: "Standard route. Heavy jam 7-9 AM. Avoid if spotters report red.",
-                    coords: [[-1.305, 36.820], [-1.300, 36.822], [-1.295, 36.824], [-1.292, 36.825], [-1.289, 36.827]]
-                },
-                {
-                    name: "Alt 1: Langata to Ngong Rd to Kenyatta",
-                    type: "alternative",
-                    path: "Langata Rd > Ngong Rd > Kenyatta Ave > Moi Ave > Railways",
-                    notes: "Longer but reliable when Mbagathi is locked. Used by Karen matatus too.",
-                    coords: [[-1.340, 36.800], [-1.330, 36.805], [-1.315, 36.815], [-1.300, 36.820], [-1.292, 36.825], [-1.289, 36.827]]
-                },
-                {
-                    name: "Alt 2: South C to Mombasa Rd to Landhies",
-                    type: "alternative",
-                    path: "Langata Rd > South C > Mombasa Rd > Landhies Rd > Bus Station > Railways",
-                    notes: "Nuclear option. Only when entire west CBD is gridlocked. Longest route.",
-                    coords: [[-1.340, 36.800], [-1.335, 36.810], [-1.330, 36.820], [-1.325, 36.830], [-1.320, 36.840], [-1.315, 36.845], [-1.310, 36.848], [-1.305, 36.850], [-1.300, 36.852], [-1.295, 36.850], [-1.290, 36.845], [-1.285, 36.835], [-1.289, 36.827]]
-                }
-            ],
-            cbdExit: [
-                {
-                    name: "Primary: Haile Selassie to Mbagathi",
-                    type: "primary",
-                    path: "Railways > Haile Selassie Ave > Mbagathi Way > Langata Rd > Rongai",
-                    notes: "Standard exit. Evening jam starts at Railways roundabout by 4:30 PM.",
-                    coords: [[-1.289, 36.827], [-1.292, 36.825], [-1.300, 36.822], [-1.305, 36.820], [-1.320, 36.815], [-1.340, 36.800]]
-                },
-                {
-                    name: "Alt 1: Kenyatta to Ngong Rd",
-                    type: "alternative",
-                    path: "Railways > Moi Ave > Kenyatta Ave > Ngong Rd > Langata Rd > Rongai",
-                    notes: "Use when Haile Selassie is backed up past Uhuru Highway.",
-                    coords: [[-1.289, 36.827], [-1.292, 36.825], [-1.300, 36.820], [-1.315, 36.815], [-1.330, 36.805], [-1.340, 36.800]]
-                }
-            ],
-            shortcuts: [
-                {
-                    name: "Bomas Service Cut",
-                    desc: "Before Bomas main gate, take the unmarked service road on the left. Rejoins Magadi Rd past the Bomas traffic. Saves 10-15 min during morning rush.",
-                    risk: "Unmarked road. Rough during rains. Matatu must slow down.",
-                    entry: [-1.370, 36.780],
-                    exit: [-1.360, 36.788]
-                },
-                {
-                    name: "Nairobi West Estate Bypass",
-                    desc: "From Mbagathi, cut through Nairobi West estate roads instead of sitting on the main highway. Rejoin at T-mall or go straight to Wilson.",
-                    risk: "Narrow estate roads. Watch for speed bumps and school zones.",
-                    entry: [-1.310, 36.818],
-                    exit: [-1.320, 36.812]
-                },
-                {
-                    name: "Railways Back Road",
-                    desc: "When Haile Selassie is locked at the roundabout, some drivers cut through the back of Railways stage and emerge near Workshop Rd.",
-                    risk: "Pedestrian heavy. Not all matatus take this - depends on conductor.",
-                    entry: [-1.290, 36.828],
-                    exit: [-1.288, 36.826]
-                }
-            ],
-            mainRoute: [
-                [-1.397, 36.763], [-1.392, 36.768], [-1.390, 36.770], [-1.385, 36.775],
-                [-1.380, 36.778], [-1.375, 36.782], [-1.370, 36.785], [-1.365, 36.788],
-                [-1.360, 36.790], [-1.355, 36.793], [-1.350, 36.795], [-1.345, 36.798],
-                [-1.340, 36.800], [-1.335, 36.805], [-1.330, 36.810], [-1.325, 36.813],
-                [-1.320, 36.815], [-1.315, 36.817], [-1.310, 36.819], [-1.305, 36.820],
-                [-1.300, 36.822], [-1.295, 36.824], [-1.292, 36.825], [-1.289, 36.827]
-            ],
-            altRoutes: {
-                viaNgong: [
-                    [-1.340, 36.800], [-1.335, 36.802], [-1.330, 36.805], [-1.325, 36.808],
-                    [-1.320, 36.810], [-1.315, 36.813], [-1.310, 36.816], [-1.305, 36.818],
-                    [-1.300, 36.820], [-1.295, 36.822], [-1.292, 36.825], [-1.289, 36.827]
-                ],
-                viaMombasa: [
-                    [-1.340, 36.800], [-1.335, 36.810], [-1.330, 36.820], [-1.325, 36.830],
-                    [-1.320, 36.840], [-1.315, 36.845], [-1.310, 36.848], [-1.305, 36.850],
-                    [-1.300, 36.852], [-1.295, 36.850], [-1.290, 36.845], [-1.285, 36.840],
-                    [-1.289, 36.827]
-                ]
-            }
-        },
-        kayole: {
-            id: "kayole",
-            name: "Kayole Junction",
-            origin: "Kayole Junction",
-            destination: "Bus Station, Temple Road",
-            color: "#00c853",
-            stages: [
-                { name: "Kayole Junction Stage", type: "origin", coords: [-1.267, 36.914] },
-                { name: "Kayole Shopping Centre", type: "suburban", coords: [-1.270, 36.910] },
-                { name: "Kangundo Rd / Fedha", type: "suburban", coords: [-1.275, 36.895] },
-                { name: "Donholm Roundabout", type: "suburban", coords: [-1.280, 36.880] },
-                { name: "Jogoo Rd / Buruburu", type: "suburban", coords: [-1.282, 36.865] },
-                { name: "Jogoo Rd / Makadara", type: "suburban", coords: [-1.283, 36.855] },
-                { name: "Landhies Rd Jct", type: "cbd-entry", coords: [-1.284, 36.845] },
-                { name: "Bus Station, Temple Rd", type: "destination", coords: [-1.283, 36.833] }
-            ],
-            cbdEntry: [
-                {
-                    name: "Primary: Jogoo to Landhies to Temple",
-                    type: "primary",
-                    path: "Jogoo Rd > Landhies Road > Bus Station (Temple Road)",
-                    notes: "The classic Kayole entry. Landhies gets jammed from 6:30 AM. If Landhies is red, try Tom Mboya approach.",
-                    coords: [[-1.284, 36.845], [-1.284, 36.840], [-1.283, 36.835], [-1.283, 36.833]]
-                },
-                {
-                    name: "Alt 1: Jogoo to Tom Mboya to Bus Stn",
-                    type: "alternative",
-                    path: "Jogoo Rd > Tom Mboya Street > Bus Station back entrance",
-                    notes: "Used when Landhies is blocked by county askaris or accidents. Drops at same bus station.",
-                    coords: [[-1.284, 36.845], [-1.285, 36.840], [-1.286, 36.835], [-1.283, 36.833]]
-                },
-                {
-                    name: "Alt 2: Juja Rd to Ngara to Bus Stn",
-                    type: "alternative",
-                    path: "Kayole > Komarock > Juja Rd > Ngara > Bus Station",
-                    notes: "Nuclear option. Only when entire Jogoo corridor is shut. Adds 20+ minutes.",
-                    coords: [[-1.267, 36.914], [-1.265, 36.900], [-1.260, 36.880], [-1.255, 36.865], [-1.250, 36.850], [-1.260, 36.840], [-1.270, 36.835], [-1.283, 36.833]]
-                }
-            ],
-            cbdExit: [
-                {
-                    name: "Primary: Temple to Landhies to Jogoo",
-                    type: "primary",
-                    path: "Bus Station > Landhies Rd > Jogoo Rd > Donholm > Kayole",
-                    notes: "Evening rush starts at Bus Station by 4 PM. Landhies to Jogoo is usually packed until 7 PM.",
-                    coords: [[-1.283, 36.833], [-1.284, 36.840], [-1.284, 36.845], [-1.283, 36.855], [-1.282, 36.865], [-1.280, 36.880], [-1.275, 36.895], [-1.270, 36.910], [-1.267, 36.914]]
-                },
-                {
-                    name: "Alt 1: Ngara to Juja to Kayole",
-                    type: "alternative",
-                    path: "Bus Station > Ngara Rd > Juja Rd > Komarock > Kayole",
-                    notes: "Use when Jogoo is blocked past Makadara. Less traffic but longer distance.",
-                    coords: [[-1.283, 36.833], [-1.275, 36.835], [-1.265, 36.840], [-1.255, 36.850], [-1.260, 36.865], [-1.265, 36.880], [-1.267, 36.914]]
-                }
-            ],
-            shortcuts: [
-                {
-                    name: "Donholm Bypass (Fedha Estate)",
-                    desc: "From Kangundo Rd, cut through Fedha Estate instead of sitting at Donholm roundabout. Rejoin Jogoo past the roundabout traffic.",
-                    risk: "Estate road with speed bumps. Can be blocked by parked cars during market days.",
-                    entry: [-1.278, 36.885],
-                    exit: [-1.281, 36.875]
-                },
-                {
-                    name: "Umoja Innercore Cut",
-                    desc: "From Jogoo Rd near Buruburu, dive into Umoja Innercore and emerge past the main Jogoo jam near Makadara.",
-                    risk: "Very narrow. Only small matatus (14-seaters) can pass. 32-seaters skip this.",
-                    entry: [-1.282, 36.860],
-                    exit: [-1.283, 36.850]
-                },
-                {
-                    name: "Makadara Back Road",
-                    desc: "Before reaching Landhies proper, some matatus cut through the industrial area behind Makadara station.",
-                    risk: "Unmarked. Easy to get lost if driver does not know the estate. Potholed.",
-                    entry: [-1.283, 36.852],
-                    exit: [-1.284, 36.842]
-                }
-            ],
-            mainRoute: [
-                [-1.267, 36.914], [-1.270, 36.910], [-1.272, 36.905], [-1.275, 36.895],
-                [-1.278, 36.885], [-1.280, 36.880], [-1.281, 36.875], [-1.282, 36.865],
-                [-1.283, 36.855], [-1.284, 36.845], [-1.283, 36.840], [-1.283, 36.833]
-            ],
-            altRoutes: {
-                viaTomMboya: [
-                    [-1.284, 36.845], [-1.285, 36.842], [-1.286, 36.838], [-1.285, 36.835], [-1.283, 36.833]
-                ],
-                viaJuja: [
-                    [-1.267, 36.914], [-1.265, 36.900], [-1.260, 36.880], [-1.255, 36.865],
-                    [-1.250, 36.850], [-1.260, 36.840], [-1.270, 36.835], [-1.283, 36.833]
-                ]
-            }
-        }
-    };
+var D={
+  kayole:{n:"Kayole Junction",c:[-1.267,36.914]},
+  fedha:{n:"Fedha Estate",c:[-1.275,36.895]},
+  donholm:{n:"Donholm Roundabout",c:[-1.280,36.880]},
+  buruburu:{n:"Buruburu Stage",c:[-1.282,36.865]},
+  makadara:{n:"Makadara",c:[-1.283,36.855]},
+  busstation:{n:"Bus Station, Temple Rd",c:[-1.283,36.833]},
+  tumaini:{n:"Tumaini, Rongai",c:[-1.397,36.763]},
+  rongai_town:{n:"Rongai Town",c:[-1.390,36.770]},
+  bomas:{n:"Bomas of Kenya",c:[-1.365,36.785]},
+  langata:{n:"Langata / Carnivore",c:[-1.340,36.800]},
+  wilson:{n:"Wilson Airport",c:[-1.320,36.815]},
+  nairobi_west:{n:"Nairobi West",c:[-1.305,36.820]},
+  railways:{n:"Railways / Naivas",c:[-1.289,36.827]},
+  ngara:{n:"Ngara",c:[-1.275,36.830]},
+  muthurwa:{n:"Muthurwa Market",c:[-1.285,36.840]},
+  komarock:{n:"Komarock",c:[-1.265,36.900]},
+  juja_rd:{n:"Juja Road",c:[-1.260,36.850]},
+  caltex:{n:"Caltex Donholm",c:[-1.281,36.878]}
+};
 
-    var currentRouteId = "rongai125";
-    var map;
-    var routeLines = {};
-    var markers = [];
+var R={
+  kayole_primary:{
+    id:"kayole_primary",n:"Via Jogoo / Landhies",t:"primary",f:"kayole",to:"busstation",
+    w:[[-1.267,36.914],[-1.269,36.910],[-1.272,36.905],[-1.275,36.895],[-1.278,36.885],[-1.280,36.880],[-1.281,36.875],[-1.282,36.865],[-1.283,36.855],[-1.284,36.845],[-1.283,36.840],[-1.283,36.833]],
+    s:[{id:"kay-fedha",n:"Kayole to Fedha",a:0,b:3},{id:"fedha-don",n:"Fedha to Donholm",a:3,b:5},{id:"don-buru",n:"Donholm to Buruburu",a:5,b:7},{id:"buru-maka",n:"Buruburu to Makadara",a:7,b:9},{id:"maka-land",n:"Makadara to Landhies",a:9,b:10},{id:"land-bus",n:"Landhies to Bus Stn",a:10,b:11}]
+  },
+  kayole_tommboya:{
+    id:"kayole_tommboya",n:"Via Tom Mboya St",t:"alternative",f:"kayole",to:"busstation",
+    w:[[-1.267,36.914],[-1.269,36.910],[-1.272,36.905],[-1.275,36.895],[-1.278,36.885],[-1.280,36.880],[-1.281,36.875],[-1.282,36.865],[-1.283,36.855],[-1.284,36.845],[-1.285,36.840],[-1.286,36.835],[-1.283,36.833]],
+    s:[{id:"kay-fedha2",n:"Kayole to Fedha",a:0,b:3},{id:"fedha-don2",n:"Fedha to Donholm",a:3,b:5},{id:"don-buru2",n:"Donholm to Buruburu",a:5,b:7},{id:"buru-maka2",n:"Buruburu to Makadara",a:7,b:9},{id:"maka-tom",n:"Makadara to Tom Mboya",a:9,b:11},{id:"tom-bus",n:"Tom Mboya to Bus Stn",a:11,b:12}]
+  },
+  kayole_juja:{
+    id:"kayole_juja",n:"Via Juja Rd / Ngara",t:"alternative",f:"kayole",to:"busstation",
+    w:[[-1.267,36.914],[-1.269,36.910],[-1.272,36.905],[-1.275,36.895],[-1.278,36.885],[-1.280,36.880],[-1.282,36.865],[-1.280,36.860],[-1.278,36.855],[-1.275,36.850],[-1.270,36.845],[-1.265,36.840],[-1.260,36.835],[-1.258,36.833],[-1.283,36.833]],
+    s:[{id:"kay-fedha3",n:"Kayole to Fedha",a:0,b:3},{id:"fedha-don3",n:"Fedha to Donholm",a:3,b:5},{id:"don-buru3",n:"Donholm to Buruburu",a:5,b:6},{id:"buru-umoja",n:"Buruburu to Umoja",a:6,b:8},{id:"umoja-juja",n:"Umoja to Juja Rd",a:8,b:10},{id:"juja-ngara",n:"Juja Rd to Ngara",a:10,b:12},{id:"ngara-bus",n:"Ngara to Bus Stn",a:12,b:14}]
+  },
+  kayole_desai:{
+    id:"kayole_desai",n:"Via Desai Rd",t:"alternative",f:"kayole",to:"busstation",
+    w:[[-1.267,36.914],[-1.269,36.910],[-1.272,36.905],[-1.275,36.895],[-1.278,36.885],[-1.280,36.880],[-1.282,36.865],[-1.280,36.860],[-1.278,36.855],[-1.275,36.850],[-1.270,36.845],[-1.265,36.840],[-1.260,36.835],[-1.258,36.833],[-1.265,36.832],[-1.275,36.831],[-1.283,36.833]],
+    s:[{id:"kay-fedha4",n:"Kayole to Fedha",a:0,b:3},{id:"fedha-don4",n:"Fedha to Donholm",a:3,b:5},{id:"don-buru4",n:"Donholm to Buruburu",a:5,b:6},{id:"buru-umoja2",n:"Buruburu to Umoja",a:6,b:8},{id:"umoja-juja2",n:"Umoja to Juja Rd",a:8,b:10},{id:"juja-ngara2",n:"Juja Rd to Ngara",a:10,b:12},{id:"ngara-desai",n:"Ngara to Desai",a:12,b:15},{id:"desai-bus",n:"Desai to Bus Stn",a:15,b:16}]
+  },
+  kayole_muthurwa:{
+    id:"kayole_muthurwa",n:"Via Muthurwa Market",t:"alternative",f:"kayole",to:"busstation",
+    w:[[-1.267,36.914],[-1.269,36.910],[-1.272,36.905],[-1.275,36.895],[-1.278,36.885],[-1.280,36.880],[-1.282,36.865],[-1.280,36.860],[-1.278,36.855],[-1.275,36.850],[-1.270,36.845],[-1.265,36.840],[-1.260,36.835],[-1.258,36.833],[-1.265,36.835],[-1.275,36.838],[-1.283,36.833]],
+    s:[{id:"kay-fedha5",n:"Kayole to Fedha",a:0,b:3},{id:"fedha-don5",n:"Fedha to Donholm",a:3,b:5},{id:"don-buru5",n:"Donholm to Buruburu",a:5,b:6},{id:"buru-umoja3",n:"Buruburu to Umoja",a:6,b:8},{id:"umoja-juja3",n:"Umoja to Juja Rd",a:8,b:10},{id:"juja-ngara3",n:"Juja Rd to Ngara",a:10,b:12},{id:"ngara-muth",n:"Ngara to Muthurwa",a:12,b:15},{id:"muth-bus",n:"Muthurwa to Bus Stn",a:15,b:16}]
+  },
+  rongai_primary:{
+    id:"rongai_primary",n:"Via Mbagathi / Haile Selassie",t:"primary",f:"tumaini",to:"railways",
+    w:[[-1.397,36.763],[-1.392,36.768],[-1.390,36.770],[-1.385,36.775],[-1.380,36.778],[-1.375,36.782],[-1.370,36.785],[-1.365,36.788],[-1.360,36.790],[-1.355,36.793],[-1.350,36.795],[-1.345,36.798],[-1.340,36.800],[-1.335,36.805],[-1.330,36.810],[-1.325,36.813],[-1.320,36.815],[-1.315,36.817],[-1.310,36.819],[-1.305,36.820],[-1.300,36.822],[-1.295,36.824],[-1.292,36.825],[-1.289,36.827]],
+    s:[{id:"rong-ole",n:"Tumaini to Ole Kasasi",a:0,b:1},{id:"ole-town",n:"Ole Kasasi to Rongai Town",a:1,b:2},{id:"town-laiser",n:"Rongai Town to Laiser",a:2,b:3},{id:"laiser-bomas",n:"Laiser to Bomas",a:3,b:6},{id:"bomas-lang",n:"Bomas to Langata",a:6,b:12},{id:"lang-wilson",n:"Langata to Wilson",a:12,b:16},{id:"wilson-nbw",n:"Wilson to Nbi West",a:16,b:19},{id:"nbw-haile",n:"Nbi West to Haile Selassie",a:19,b:22},{id:"haile-rail",n:"Haile Selassie to Railways",a:22,b:23}]
+  }
+};
 
-    function flatten(arr) {
-        var result = [];
-        for (var i = 0; i < arr.length; i++) {
-            if (Array.isArray(arr[i]) && arr[i].length === 2 && typeof arr[i][0] === "number") {
-                result.push(arr[i]);
-            } else if (Array.isArray(arr[i])) {
-                result = result.concat(flatten(arr[i]));
-            }
-        }
-        return result;
+var S={screen:"login",driver:null,map:null,pos:null,spd:0,trip:null,demo:false,dStep:0,others:[],reports:[],rLine:null,rAlt:[],mk:[],wid:null,dInt:null};
+
+document.getElementById("nganya-name").addEventListener("change",function(){
+  document.getElementById("nganya-custom").style.display=this.value==="custom"?"block":"none";
+});
+
+function doLogin(){
+  var ns=document.getElementById("nganya-name"),nc=document.getElementById("nganya-custom");
+  var name=ns.value==="custom"?nc.value:ns.value;
+  var route=document.getElementById("driver-route").value;
+  var reg=document.getElementById("vehicle-reg").value;
+  if(!name){alert("Pick a nganya name");return}
+  S.driver={nganyaName:name,route:route,reg:reg||"UNKNOWN",id:"d_"+Date.now()};
+  localStorage.setItem("mtaa_driver",JSON.stringify(S.driver));
+  enterMain();
+}
+
+function enterMain(){
+  document.getElementById("screen-login").classList.remove("active");
+  document.getElementById("screen-main").classList.add("active");
+  document.getElementById("driver-name").textContent=S.driver.nganyaName;
+  document.getElementById("driver-avatar").textContent=S.driver.nganyaName.charAt(0);
+  document.getElementById("driver-route-label").textContent=rl(S.driver.route);
+  initMap();startGps();showIdle();spawnOthers();
+}
+
+function rl(r){
+  var m={rongai125:"Rongai 125 - Railways",kayole:"Kayole - Bus Station",buruburu:"Buruburu - CBD",komarock:"Komarock - CBD",ngong:"Ngong - CBD"};
+  return m[r]||r;
+}
+
+function initMap(){
+  S.map=L.map("map",{zoomControl:false,attributionControl:false});
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:19}).addTo(S.map);
+  L.control.zoom({position:"topright"}).addTo(S.map);
+  S.map.setView([-1.29,36.82],12);
+}
+
+function centerOnMe(){if(S.pos)S.map.setView(S.pos,16)}
+
+var dMark=null;
+function updateDMark(){
+  if(!S.pos)return;
+  if(!dMark){dMark=L.circleMarker(S.pos,{radius:14,fillColor:"#00c853",color:"#fff",weight:3,fillOpacity:1}).addTo(S.map);dMark.bindPopup("<b>"+S.driver.nganyaName+"</b><br>"+S.spd+" km/h")}
+  else{dMark.setLatLng(S.pos)}
+}
+
+function startGps(){
+  if(!navigator.geolocation){S.pos=[-1.267,36.914];S.spd=0;updateDMark();return}
+  S.wid=navigator.geolocation.watchPosition(function(p){
+    S.pos=[p.coords.latitude,p.coords.longitude];
+    S.spd=Math.round((p.coords.speed||0)*3.6);
+    document.getElementById("speed-value").textContent=S.spd;
+    updateDMark();
+    if(S.trip){checkReroute();updateProgress()}
+  },function(e){
+    S.pos=[-1.267,36.914];S.spd=0;updateDMark();
+  },{enableHighAccuracy:true,maximumAge:5000,timeout:10000});
+}
+
+function spawnOthers(){
+  var names=["Kamau Flyer","Wairimu Classic","Njoroge Shuttle","Wanjiku Star","Omondi Speed"];
+  var rs=["kayole_primary","kayole_primary","rongai_primary","kayole_juja","kayole_tommboya"];
+  for(var i=0;i<names.length;i++){
+    var r=R[rs[i]],idx=Math.floor(Math.random()*r.w.length*0.6);
+    var m=L.circleMarker(r.w[idx],{radius:8,fillColor:"#00b0ff",color:"#fff",weight:2,fillOpacity:0.9}).addTo(S.map);
+    m.bindPopup("<b>"+names[i]+"</b><br>"+Math.floor(Math.random()*50+10)+" km/h");
+    S.others.push({name:names[i],marker:m,route:rs[i],idx:idx,spd:Math.floor(Math.random()*40+15)});
+  }
+  setInterval(function(){
+    for(var i=0;i<S.others.length;i++){
+      var o=S.others[i],r=R[o.route];
+      o.idx=Math.min(o.idx+1,r.w.length-1);o.marker.setLatLng(r.w[o.idx]);
     }
+  },3000);
+}
 
-    function initMap() {
-        map = L.map("map", {
-            center: [-1.29, 36.82],
-            zoom: 13,
-            zoomControl: false
-        });
+function showIdle(){
+  var el=document.getElementById("sheet-content");
+  el.innerHTML='<div style="text-align:center;padding:20px 0;"><div style="font-size:1.1rem;font-weight:700;margin-bottom:6px;">Ready to roll</div><div style="font-size:0.85rem;color:var(--muted);">Tap the plane icon to plan a trip</div></div>';
+}
 
-        L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-            attribution: "&copy; OSM &copy; CARTO",
-            subdomains: "abcd",
-            maxZoom: 19
-        }).addTo(map);
+function showPlanTrip(){
+  if(S.trip){showActiveTrip();return}
+  var el=document.getElementById("sheet-content");
+  var h='<div class="planner-form">';
+  h+='<div class="location-field"><div class="location-dot dot-from"></div><input type="text" value="'+(S.pos?"Current Location":D.kayole.n)+'" readonly></div>';
+  h+='<div class="location-field"><div class="location-dot dot-to"></div><select id="plan-to" onchange="calcRoutes()"><option value="">Select destination...</option>';
+  var dests=S.driver.route==="rongai125"?[["railways","Railways / Naivas"],["nairobi_west","Nairobi West"],["langata","Langata"]]:[["busstation","Bus Station, Temple Rd"],["makadara","Makadara"],["buruburu","Buruburu"],["ngara","Ngara"],["muthurwa","Muthurwa Market"]];
+  for(var i=0;i<dests.length;i++)h+='<option value="'+dests[i][0]+'">'+dests[i][1]+'</option>';
+  h+='</select></div></div><div id="route-results"></div>';
+  el.innerHTML=h;
+}
 
-        L.control.zoom({ position: "topright" }).addTo(map);
+function calcRoutes(){
+  var to=document.getElementById("plan-to").value;if(!to)return;
+  var c=document.getElementById("route-results");
+  var from=S.driver.route==="rongai125"?"tumaini":"kayole";
+  var app=[];
+  for(var k in R){if(R[k].f===from&&R[k].to===to)app.push(R[k])}
+  var scored=[];
+  for(var i=0;i<app.length;i++){scored.push({r:app[i],s:score(app[i])})}
+  scored.sort(function(a,b){return b.s-a.s});
+  var h='<div class="route-options">';
+  for(var i=0;i<scored.length;i++){
+    var r=scored[i].r,jc=jams(r),as=avgSpd(r);
+    h+='<div class="route-option '+(i===0?"selected":"")+'" onclick="selRoute(this,&quot;'+r.id+'&quot;)">';
+    h+='<div class="route-option-header"><div class="route-option-name">'+r.n+'</div><div class="route-option-time">~'+estTime(r,as)+' min</div></div>';
+    h+='<div class="route-option-path">'+r.w.length+' segments | Avg: '+as+' km/h</div><div class="route-option-tags">';
+    if(i===0)h+='<span class="tag tag-clear">BEST</span>';
+    h+=jc===0?'<span class="tag tag-clear">CLEAR</span>':jc<2?'<span class="tag tag-warn">'+jc+' JAM</span>':'<span class="tag tag-jam">'+jc+' JAMS</span>';
+    h+='</div></div>';
+  }
+  h+='</div><button class="btn btn-primary" style="margin-top:14px;" onclick="startTrip()">Start Trip</button>';
+  c.innerHTML=h;drawRoutes(scored);
+}
 
-        renderRoute(currentRouteId);
+function score(r){var s=100,j=jams(r),a=avgSpd(r);s-=j*30;s+=(a-20);if(r.t==="primary")s+=5;return Math.max(0,s)}
+function jams(r){var c=0;for(var i=0;i<r.s.length;i++)for(var j=0;j<S.reports.length;j++)if(S.reports[j].sid===r.s[i].id&&S.reports[j].tp==="jam"&&!S.reports[j].res)c++;return c}
+function avgSpd(r){var t=0,c=0;for(var i=0;i<S.others.length;i++)if(S.others[i].route===r.id){t+=S.others[i].spd;c++}return c===0?35:Math.round(t/c)}
+function estTime(r,as){return Math.round((r.w.length*0.5)/Math.max(as,5)*60)}
+
+function selRoute(el,id){
+  document.querySelectorAll(".route-option").forEach(function(e){e.classList.remove("selected")});
+  el.classList.add("selected");S.trip={routeId:id,started:Date.now(),reroutes:0};
+}
+
+function drawRoutes(list){
+  clearRoutes();
+  for(var i=0;i<list.length;i++){
+    var r=list[i].r,co=i===0?r.t==="primary"?"#00c853":"#ff6b35":"#2a2a3a";
+    var line=L.polyline(r.w,{color:co,weight:i===0?5:3,opacity:i===0?0.9:0.4,lineJoin:"round"}).addTo(S.map);
+    if(i===0)S.rLine=line;else S.rAlt.push(line);
+  }
+  if(list.length>0)S.map.fitBounds(list[0].r.w,{padding:[60,60]});
+}
+
+function clearRoutes(){
+  if(S.rLine){S.map.removeLayer(S.rLine);S.rLine=null}
+  for(var i=0;i<S.rAlt.length;i++)S.map.removeLayer(S.rAlt[i]);S.rAlt=[];
+}
+
+function startTrip(){
+  if(!S.trip||!S.trip.routeId){alert("Select a route first");return}
+  S.trip.active=true;S.trip.waypointIdx=0;
+  showActiveTrip();
+}
+
+function showActiveTrip(){
+  if(!S.trip)return;
+  var r=R[S.trip.routeId],el=document.getElementById("sheet-content");
+  var dest=D[r.to].n;
+  var h='<div class="trip-status"><div class="trip-destination">To: '+dest+'</div><div class="trip-eta">via '+r.n+'</div></div>';
+  h+='<div class="segment-bar">';
+  for(var i=0;i<r.s.length;i++){
+    var cls=i<S.trip.waypointIdx?"done":i===S.trip.waypointIdx?"current":"";
+    var jam=false;for(var j=0;j<S.reports.length;j++)if(S.reports[j].sid===r.s[i].id&&S.reports[j].tp==="jam"&&!S.reports[j].res)jam=true;
+    if(jam)cls+=" jam";
+    h+='<div class="segment '+cls+'"></div>';
+  }
+  h+='</div><div class="segment-labels"><span>'+r.s[0].n+'</span><span>'+r.s[r.s.length-1].n+'</span></div>';
+  h+='<div style="display:flex;gap:10px;margin-top:16px;"><button class="btn btn-primary" onclick="endTrip()">End Trip</button><button class="btn btn-secondary" onclick="showPlanTrip()">Reroute</button></div>';
+  el.innerHTML=h;
+}
+
+function updateProgress(){
+  if(!S.trip||!S.trip.active)return;
+  var r=R[S.trip.routeId];
+  // Find closest waypoint
+  var minDist=999999,closest=0;
+  for(var i=0;i<r.w.length;i++){
+    var d=dist(S.pos,r.w[i]);
+    if(d<minDist){minDist=d;closest=i}
+  }
+  // Map to segment
+  var segIdx=0;
+  for(var i=0;i<r.s.length;i++){
+    if(closest>=r.s[i].a&&closest<=r.s[i].b){segIdx=i;break}
+  }
+  S.trip.waypointIdx=segIdx;
+  showActiveTrip();
+}
+
+function dist(a,b){var dx=a[0]-b[0],dy=a[1]-b[1];return Math.sqrt(dx*dx+dy*dy)}
+
+function checkReroute(){
+  if(!S.trip||!S.trip.active||S.trip.rerouted)return;
+  var r=R[S.trip.routeId];
+  // Look ahead 2 segments
+  var ahead=S.trip.waypointIdx+2;
+  if(ahead>=r.s.length)return;
+
+  var badSegs=[];
+  for(var i=S.trip.waypointIdx+1;i<=ahead&&i<r.s.length;i++){
+    var seg=r.s[i];
+    var hasJam=false,hasClear=false,lowSpd=false;
+    for(var j=0;j<S.reports.length;j++){
+      var rep=S.reports[j];
+      if(rep.sid===seg.id){
+        if(rep.tp==="jam"&&!rep.res)hasJam=true;
+        if(rep.tp==="clear"&&(Date.now()-rep.ts)<600000)hasClear=true;
+      }
     }
-
-    function renderRoute(routeId) {
-        var route = ROUTES[routeId];
-        currentRouteId = routeId;
-
-        for (var key in routeLines) {
-            if (routeLines.hasOwnProperty(key)) {
-                map.removeLayer(routeLines[key]);
-            }
-        }
-        routeLines = {};
-
-        for (var i = 0; i < markers.length; i++) {
-            map.removeLayer(markers[i]);
-        }
-        markers = [];
-
-        routeLines.main = L.polyline(route.mainRoute, {
-            color: route.color,
-            weight: 5,
-            opacity: 0.9,
-            lineJoin: "round"
-        }).addTo(map);
-
-        var altKeys = Object.keys(route.altRoutes);
-        for (var k = 0; k < altKeys.length; k++) {
-            var key = altKeys[k];
-            routeLines[key] = L.polyline(route.altRoutes[key], {
-                color: "#00b0ff",
-                weight: 4,
-                opacity: 0.6,
-                dashArray: "10, 10",
-                lineJoin: "round"
-            }).addTo(map);
-        }
-
-        for (var s = 0; s < route.shortcuts.length; s++) {
-            var sc = route.shortcuts[s];
-            var scLine = L.polyline([sc.entry, sc.exit], {
-                color: "#ffd600",
-                weight: 3,
-                opacity: 0.7,
-                dashArray: "5, 8"
-            }).addTo(map);
-            scLine.bindPopup("<b>" + sc.name + "</b><br>" + sc.desc);
-            routeLines["shortcut_" + s] = scLine;
-        }
-
-        for (var st = 0; st < route.stages.length; st++) {
-            var stage = route.stages[st];
-            var color = "#888";
-            var radius = 6;
-            if (stage.type === "origin") { color = "#00c853"; radius = 10; }
-            else if (stage.type === "destination") { color = "#ff1744"; radius = 10; }
-            else if (stage.type === "cbd-entry") { color = "#ffd600"; }
-            else if (stage.type === "cbd-core") { color = "#ff6b35"; }
-
-            var marker = L.circleMarker(stage.coords, {
-                radius: radius,
-                fillColor: color,
-                color: "#fff",
-                weight: 2,
-                opacity: 1,
-                fillOpacity: 0.9
-            }).addTo(map);
-
-            marker.bindPopup("<b>" + stage.name + "</b><br><i>" + stage.type.replace("-", " ").toUpperCase() + "</i>");
-            markers.push(marker);
-        }
-
-        var allCoords = route.mainRoute.slice();
-        for (var ak = 0; ak < altKeys.length; ak++) {
-            allCoords = allCoords.concat(route.altRoutes[altKeys[ak]]);
-        }
-        map.fitBounds(allCoords, { padding: [50, 50] });
-
-        renderSidebar(route);
+    // Check other nganya speeds on this segment
+    var segOthers=0,segSpd=0;
+    for(var j=0;j<S.others.length;j++){
+      var o=S.others[j];var or=R[o.route];
+      if(or.id===r.id&&o.idx>=seg.a&&o.idx<=seg.b){segOthers++;segSpd+=o.spd}
     }
+    if(segOthers>0&&segSpd/segOthers<10)lowSpd=true;
 
-    function renderSidebar(route) {
-        var container = document.getElementById("route-content");
+    if(hasJam&&!hasClear&&lowSpd)badSegs.push(seg);
+  }
 
-        var stagesHtml = '<div class="section"><div class="section-title">Stages: ' + route.origin + ' to ' + route.destination + '</div><div class="stage-list">';
+  if(badSegs.length>0){
+    suggestReroute(badSegs[0]);
+  }
+}
 
-        for (var i = 0; i < route.stages.length; i++) {
-            var stage = route.stages[i];
-            var tagClass = "";
-            var tagText = "STAGE";
-            if (stage.type === "origin") { tagText = "START"; }
-            else if (stage.type === "destination") { tagText = "END"; }
-            else if (stage.type === "cbd-entry") { tagClass = "cbd-entry"; tagText = "CBD GATE IN"; }
-            else if (stage.type === "cbd-core") { tagClass = "cbd-core"; tagText = "CBD CORE"; }
-            else if (stage.type === "cbd-exit") { tagClass = "cbd-exit"; tagText = "CBD GATE OUT"; }
-
-            stagesHtml += '<div class="stage-item ' + tagClass + '"><div class="stage-num">' + (i + 1) + '</div><div class="stage-name">' + stage.name + '</div><div class="stage-tag">' + tagText + '</div></div>';
-        }
-        stagesHtml += "</div></div>";
-
-        var entryHtml = '<div class="section"><div class="section-title">CBD Entry Gates (Into Town)</div>';
-        for (var e = 0; e < route.cbdEntry.length; e++) {
-            var gate = route.cbdEntry[e];
-            var cls = gate.type === "primary" ? "primary" : "alt";
-            var badge = gate.type === "primary" ? "PRIMARY" : "ALTERNATIVE";
-            entryHtml += '<div class="gate-card ' + cls + '"><div class="gate-header"><div class="gate-name">' + gate.name + '</div><div class="gate-badge badge-' + cls + '">' + badge + '</div></div><div class="gate-path">' + gate.path + '</div>';
-            if (gate.notes) {
-                entryHtml += '<div class="gate-note">! ' + gate.notes + '</div>';
-            }
-            entryHtml += "</div>";
-        }
-        entryHtml += "</div>";
-
-        var exitHtml = '<div class="section"><div class="section-title">CBD Exit Gates (Out of Town)</div>';
-        for (var x = 0; x < route.cbdExit.length; x++) {
-            var ex = route.cbdExit[x];
-            var exCls = ex.type === "primary" ? "primary" : "alt";
-            var exBadge = ex.type === "primary" ? "PRIMARY" : "ALTERNATIVE";
-            exitHtml += '<div class="gate-card ' + exCls + '"><div class="gate-header"><div class="gate-name">' + ex.name + '</div><div class="gate-badge badge-' + exCls + '">' + exBadge + '</div></div><div class="gate-path">' + ex.path + '</div>';
-            if (ex.notes) {
-                exitHtml += '<div class="gate-note">! ' + ex.notes + '</div>';
-            }
-            exitHtml += "</div>";
-        }
-        exitHtml += "</div>";
-
-        var shortcutHtml = '<div class="section"><div class="section-title">Unofficial Shortcuts (Spotter Knowledge)</div>';
-        for (var sc = 0; sc < route.shortcuts.length; sc++) {
-            var shortcut = route.shortcuts[sc];
-            shortcutHtml += '<div class="shortcut-card"><div class="shortcut-name">* ' + shortcut.name + '</div><div class="shortcut-desc">' + shortcut.desc + '</div><span class="shortcut-risk">! ' + shortcut.risk + '</span></div>';
-        }
-        shortcutHtml += "</div>";
-
-        container.innerHTML = stagesHtml + entryHtml + exitHtml + shortcutHtml;
+function suggestReroute(badSeg){
+  var r=R[S.trip.routeId];
+  // Find alternative route
+  var alts=[];
+  for(var k in R){
+    var alt=R[k];
+    if(alt.f===r.f&&alt.to===r.to&&alt.id!==r.id){
+      var altJams=jams(alt);
+      if(altJams===0)alts.push(alt);
     }
+  }
+  if(alts.length===0)return;
 
-    window.switchRoute = function(routeId) {
-        document.querySelectorAll(".route-tab").forEach(function(t) {
-            t.classList.remove("active");
-        });
-        document.getElementById("tab-" + routeId).classList.add("active");
-        renderRoute(routeId);
-    };
+  var best=alts[0];
+  var el=document.getElementById("sheet-content");
+  var h='<div class="reroute-banner">';
+  h+='<div class="reroute-title">REROUTE SUGGESTED</div>';
+  h+='<div class="reroute-desc">Heavy jam ahead at <b>'+badSeg.n+'</b>. No clear reports. Other nganyas crawling at <10 km/h. Switch to <b>'+best.n+'</b>?</div>';
+  h+='<div class="reroute-actions"><button class="btn btn-primary" onclick="acceptReroute(&quot;'+best.id+'&quot;)">Accept Reroute</button><button class="btn btn-secondary" onclick="dismissReroute()">Stay Course</button></div>';
+  h+='</div>';
+  el.innerHTML=h+el.innerHTML;
+  S.trip.rerouted=true;
+}
 
-    window.reportStatus = function(status) {
-        var dot = document.getElementById("status-dot");
-        var text = document.getElementById("status-text");
-        var time = document.getElementById("last-update");
+function acceptReroute(newId){
+  S.trip.routeId=newId;S.trip.reroutes++;
+  S.trip.rerouted=false;
+  var r=R[newId];
+  clearRoutes();
+  S.rLine=L.polyline(r.w,{color:"#ff6b35",weight:5,opacity:0.9}).addTo(S.map);
+  S.map.fitBounds(r.w,{padding:[60,60]});
+  showActiveTrip();
+}
 
-        var now = new Date();
-        time.textContent = now.getHours().toString().padStart(2, "0") + ":" + now.getMinutes().toString().padStart(2, "0");
+function dismissReroute(){S.trip.rerouted=true;showActiveTrip()}
+function endTrip(){S.trip=null;clearRoutes();showIdle()}
 
-        if (status === "clear") {
-            dot.style.background = "#00c853";
-            text.textContent = "Route Clear";
-            text.style.color = "#00c853";
-            if (routeLines.main) routeLines.main.setStyle({ color: "#00c853" });
-        } else if (status === "jam") {
-            dot.style.background = "#ff1744";
-            text.textContent = "Jammed - Use Alternative";
-            text.style.color = "#ff1744";
-            if (routeLines.main) routeLines.main.setStyle({ color: "#ff1744" });
-            alert("Spotter reported JAM on main route.\n\nSwitch to an alternative CBD entry gate. Check the sidebar.");
-        } else if (status === "police") {
-            dot.style.background = "#ffd600";
-            text.textContent = "Police Check Ahead";
-            text.style.color = "#ffd600";
-        } else if (status === "accident") {
-            dot.style.background = "#ff5252";
-            text.textContent = "Accident - Avoid Route";
-            text.style.color = "#ff5252";
-            if (routeLines.main) routeLines.main.setStyle({ color: "#ff5252", dashArray: "5, 10" });
-        }
-    };
+function reportTraffic(){
+  if(!S.trip){alert("Start a trip first to report on a segment");return}
+  var r=R[S.trip.routeId];
+  var el=document.getElementById("sheet-content");
+  var h='<div style="font-weight:700;margin-bottom:12px;">Report Traffic Condition</div>';
+  h+='<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">';
+  h+='<select id="rep-seg" style="padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);">';
+  for(var i=0;i<r.s.length;i++){
+    var seg=r.s[i];
+    h+='<option value="'+seg.id+'">'+seg.n+'</option>';
+  }
+  h+='</select></div>';
+  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">';
+  h+='<button class="btn btn-secondary" onclick="submitReport(&quot;clear&quot;)" style="background:rgba(0,200,83,0.1);border-color:var(--accent2);color:var(--accent2);">Clear</button>';
+  h+='<button class="btn btn-secondary" onclick="submitReport(&quot;jam&quot;)" style="background:rgba(255,23,68,0.1);border-color:var(--jam);color:var(--jam);">Jam</button>';
+  h+='<button class="btn btn-secondary" onclick="submitReport(&quot;police&quot;)" style="background:rgba(255,214,0,0.1);border-color:var(--warn);color:var(--warn);">Police</button>';
+  h+='<button class="btn btn-secondary" onclick="submitReport(&quot;accident&quot;)" style="background:rgba(255,82,82,0.1);border-color:#ff5252;color:#ff5252;">Accident</button>';
+  h+='</div>';
+  h+='<button class="btn btn-secondary" onclick="showActiveTrip()">Cancel</button>';
+  el.innerHTML=h;
+}
 
-    window.addEventListener("load", initMap);
+function submitReport(tp){
+  var sid=document.getElementById("rep-seg").value;
+  S.reports.push({sid:sid,tp:tp,ts:Date.now(),res:false,reporter:S.driver.nganyaName});
+  // Add visual marker
+  var seg=null,r=R[S.trip.routeId];
+  for(var i=0;i<r.s.length;i++)if(r.s[i].id===sid)seg=r.s[i];
+  if(seg){
+    var mid=r.w[Math.floor((seg.a+seg.b)/2)];
+    var col=tp==="jam"?"#ff1744":tp==="police"?"#ffd600":"#ff5252";
+    var m=L.circleMarker(mid,{radius:10,fillColor:col,color:"#fff",weight:2,fillOpacity:0.9}).addTo(S.map);
+    m.bindPopup("<b>"+tp.toUpperCase()+"</b><br>"+seg.n+"<br>by "+S.driver.nganyaName);
+    S.mk.push(m);
+  }
+  if(S.trip&&S.trip.active)showActiveTrip();else showIdle();
+}
+
+// =========================
+// DEMO MODE
+// =========================
+function startDemo(){
+  S.driver={nganyaName:"Mbugua Express",route:"kayole",reg:"KXX 123X",id:"demo"};
+  enterMain();
+  document.getElementById("demo-banner").style.display="flex";
+  document.getElementById("btn-demo").style.display="block";
+  S.demo=true;
+  runDemoScenario();
+}
+
+function toggleDemo(){
+  if(S.demo){
+    S.demo=false;
+    if(S.dInt){clearInterval(S.dInt);S.dInt=null}
+    document.getElementById("demo-banner").style.display="none";
+    document.getElementById("btn-demo").style.display="none";
+    S.trip=null;clearRoutes();showIdle();
+  }
+}
+
+function runDemoScenario(){
+  // Step 1: Plan trip from Kayole to Bus Station
+  S.pos=[-1.267,36.914];S.spd=0;updateDMark();
+
+  setTimeout(function(){
+    // Auto-select primary route
+    S.trip={routeId:"kayole_primary",active:true,waypointIdx:0,started:Date.now(),reroutes:0};
+    var r=R.kayole_primary;
+    S.rLine=L.polyline(r.w,{color:"#00c853",weight:5,opacity:0.9}).addTo(S.map);
+    S.map.fitBounds(r.w,{padding:[60,60]});
+    showActiveTrip();
+
+    // Start moving
+    S.dInt=setInterval(function(){
+      if(!S.trip||!S.demo)return;
+      var r=R[S.trip.routeId];
+      S.trip.waypointIdx=Math.min(S.trip.waypointIdx+1,r.w.length-1);
+      S.pos=r.w[S.trip.waypointIdx];
+      S.spd=Math.floor(Math.random()*30+20);
+      document.getElementById("speed-value").textContent=S.spd;
+      updateDMark();
+      S.map.setView(S.pos,15);
+      updateProgress();
+
+      // Demo triggers
+      var seg=r.s[S.trip.waypointIdx];
+      if(seg&&seg.id==="fedha-don"&&S.trip.reroutes===0){
+        // Trigger jam report at Caltex-Donholm
+        S.reports.push({sid:"fedha-don",tp:"jam",ts:Date.now(),res:false,reporter:"Spotter"});
+        // Slow down other nganyas
+        for(var i=0;i<S.others.length;i++)if(S.others[i].route==="kayole_primary")S.others[i].spd=5;
+        checkReroute();
+      }
+
+      if(S.trip.waypointIdx>=r.w.length-1){
+        clearInterval(S.dInt);S.dInt=null;
+        document.getElementById("sheet-content").innerHTML='<div style="text-align:center;padding:30px;"><div style="font-size:1.3rem;font-weight:700;color:var(--accent2);">Arrived!</div><div style="color:var(--muted);margin-top:8px;">Bus Station, Temple Road</div></div>';
+      }
+    },2000);
+
+  },1000);
+}
+
+// Load saved driver
+var saved=localStorage.getItem("mtaa_driver");
+if(saved){S.driver=JSON.parse(saved);}
+
 })();
 </script>
 </body>
